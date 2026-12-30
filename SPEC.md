@@ -11,7 +11,7 @@
 Rebrand ze Stepa's Synth na **SYNTH OS**. Vizuální styl kombinuje kostru Deep Space Terminálu, atmosféru Avionics / Telemetry HUD a hmatatelné prvky hardwarového rozhraní bez generického "AI slop" vzhledu.
 
 ### 1.1 Barevná paleta a povrchy
-- **Hlavní pozadí (Canvas):** `#06070A` (hluboká uhlíková černá; na pracovní ploše jemný technický dot-grid; na hlavní stránce interaktivní Deep Space hvězdné pole).
+- **Hlavní pozadí (Canvas):** `#06070A` (hluboká uhlíková černá; na pracovní ploše jemný technický dot-grid; na hlavní stránce a loginu čistě černobílé interaktivní Deep Space hvězdné pole bez barevných mlhovin).
 - **Matný panel (Surface):** `#0D1015` (boční dock, spodní část projektových karet, tabulky, obsahové bloky).
 - **Ohraničení (Border):** `#1E242E` / `rgba(255,255,255,0.12)` (tenké 1px linky; horní hrany hlavních karet mají jemný odlesk `border-t-white/15`).
 - **Selektivní Glassmorphism:** `rgba(255,255,255,0.04)` + `backdrop-blur(12px)` — používat **pouze lokálně**: horní polovina projektových karet (přes fotku), modální okna a vyskakovací překryvy.
@@ -20,7 +20,8 @@ Rebrand ze Stepa's Synth na **SYNTH OS**. Vizuální styl kombinuje kostru Deep 
 - **Varování / Rozpracováno:** `#F59E0B` | **Chyba / Mazání:** `#EF4444` | **Text:** `#F3F4F6` (primární) / `#8B949E` (tlumený).
 
 ### 1.2 Typografie a geometrie
-- **Fonty:** `Space Grotesk` (nadpisy a hlavní UI texty) + `JetBrains Mono` (kódy modulů `01 // PROJECTS`, čísla, ceny v kusovníku, procenta, štítky, popisky tlačítek).
+- **Fonty:** `Space Grotesk` (nadpisy a hlavní UI texty) + `JetBrains Mono` (kódy modulů `01 // PROJECTS`, čísla, ceny v kusovníku, procenta, štítky, popisky tlačítek), oba načítané s váhami `400, 500, 600, 700` a podporou české diakritiky (`subset=latin-ext`).
+- **Smooth font rendering:** Globálně zapnuté vyhlazování písma (`-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility;`).
 - **Zaoblení rohů:** `12px` (`rounded-xl`) pro hlavní karty, panely a modály; `8px` (`rounded-lg`) pro tlačítka, inputy a menší prvky.
 - **Technické detaily:** Jemné zaměřovací křížky `+` v rozích hlavních sekcí, tenké `1px` dělicí čáry a konzistentní monospace metadata.
 
@@ -32,7 +33,7 @@ Rebrand ze Stepa's Synth na **SYNTH OS**. Vizuální styl kombinuje kostru Deep 
 ---
 
 ## 2. Globální architektura, Hlavní stránka a Navigace
-- **Hlavní stránka (`index.html`):** Interaktivní Deep Space pozadí s několika vrstvami hvězd a jemnou tmavou mlhovinou. Při pohybu myší se vrstvy plynule posouvají podle hloubky (`translate3d` + `lerp` vyhlazování v `requestAnimationFrame`). Obsahuje rozcestník do `01 // PROJECT TRACKER` a `02 // TOOLS` a přehled stavu účtu.
+- **Hlavní stránka (`index.html`):** Čistě černobílé interaktivní Deep Space pozadí (`#06070A`) s několika vrstvami ostrých a jemně odstupňovaných čistě bílých hvězd (`#FFFFFF` s různou opacitou a velikostí, bez jakýchkoliv barevných mlhovin nebo barevného glow). Při pohybu myší se vrstvy plynule posouvají podle hloubky (`translate3d` + `lerp` vyhlazování v `requestAnimationFrame`). Obsahuje rozcestník do `01 // PROJECT TRACKER` a `02 // TOOLS` a přehled stavu účtu.
 - **Levý systémový dock (Desktop):** Pevný panel vlevo s logem `SYNTH OS`, přepínači `01 // PROJECTS` (`projects.html`), `02 // TOOLS` (`tools.html`) a dole `SYS // ACCOUNT` (`account.html`). Na mobilu spodní navigační lišta.
 - **Spodní telemetrická lišta:** Úzký 28px proužek dole v `JetBrains Mono`: vlevo `SYNTH_OS v2.0`, uprostřed stav databáze (`CLOUD: SYNCED` / `SYNCING...`), vpravo přezdívka uživatele a aktuální čas.
 - **Modul 02: Tools (`tools.html`):** Všechny samostatné AI nástroje (Vision, Coder, Humanizer a další stávající utility) sjednocené jako široké horizontální karty naskládané pod sebou (rack-module layout): vlevo kód a název (`MOD_01 // VISION_ENGINE`), uprostřed jednořádkový popis, vpravo stavový štítek a tlačítko `LAUNCH`.

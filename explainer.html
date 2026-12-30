@@ -1,56 +1,80 @@
 <!DOCTYPE html>
 <html lang="cs">
-
 <head>
-    <meta charset="UTF-8">
-    <title>Vysvětlovač Kódu | Stepa's Synth</title>
-    <link rel="icon" type="image/png" href="favicon.png">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/markdown-it@14.0.0/dist/markdown-it.min.js"></script>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOD_04 // CODE_EXPLAINER | SYNTH OS</title>
+  <link rel="icon" type="image/png" href="favicon%20(1).png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&subset=latin-ext&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/markdown-it@14.0.0/dist/markdown-it.min.js"></script>
+  <link rel="stylesheet" href="css/synth-os.css">
 </head>
+<body class="synth-workspace" data-active-nav="tools" data-sync-status="synced">
 
-<body class="font-sans min-h-screen text-gray-200">
+  <main class="synth-shell-main">
+    <div class="w-full max-w-6xl mx-auto px-5 sm:px-8 py-8 flex flex-col gap-6 flex-grow">
 
-    <div class="space-background"></div>
-    <div class="stars"></div>
+      <!-- Module Header -->
+      <header class="synth-panel synth-crosshairs p-6" data-spotlight>
+        <span class="synth-xhair synth-xhair--tl" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--tr" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--bl" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--br" aria-hidden="true"></span>
 
-    <div class="relative z-10 flex flex-col min-h-screen">
-        <header class="header-bar p-4 relative flex items-center justify-center shadow-xl h-20">
-            <h1 class="text-2xl font-bold text-blue-400 tracking-wider drop-shadow-md absolute left-4 md:left-8">
-                 VYSVĚTLOVAČ
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="font-mono text-[11px] uppercase tracking-[0.16em] text-[#00E5FF] mb-1.5">
+              MOD_04 // CODE_EXPLAINER
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#F3F4F6]">
+              Vysvětlovač kódu
             </h1>
-            <a href="school.html" class="glass-button px-8 py-2 rounded-full font-bold uppercase tracking-widest text-sm hover:text-white no-underline">
-                Zpět
-            </a>
-        </header>
+            <p class="mt-1 text-sm text-[#8B949E]">
+              Vlož cizí nebo složitý kód a získej přehledný krok-za-krokem rozbor jeho logiky.
+            </p>
+          </div>
+          <a href="tools.html" class="synth-btn synth-btn--sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5" />
+              <path d="m12 19-7-7 7-7" />
+            </svg>
+            <span>Zpět na Tools</span>
+          </a>
+        </div>
+      </header>
 
-        <main class="flex-grow flex flex-col md:flex-row p-6 gap-6 max-w-7xl mx-auto w-full">
+      <!-- Split Workspace -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 flex-grow">
+        <div class="flex flex-col gap-4">
+          <section class="synth-panel p-6 flex-grow flex flex-col" data-spotlight>
+            <label for="explainer-input" class="synth-label">Vlož složitý kód</label>
+            <textarea id="explainer-input" placeholder="Sem vlož kód, který chceš rozebrat..." class="synth-textarea synth-textarea--mono flex-grow min-h-[300px] resize-none custom-scrollbar"></textarea>
+          </section>
 
-            <div class="flex-1 flex flex-col gap-6">
-                <div class="glass-panel p-1 rounded-2xl w-full flex-grow">
-                    <div class="glass-panel-inner p-6 rounded-xl h-full flex flex-col">
-                        <label class="block text-lg font-bold text-blue-400 uppercase mb-4">Vlož složitý kód</label>
-                        <textarea id="explainer-input" placeholder="Sem vlož kód, který nechápeš..." class="glass-textarea w-full flex-grow rounded-xl p-4 resize-none font-mono text-sm min-h-[300px]"></textarea>
-                    </div>
-                </div>
-                <button onclick="runGemini('explainer')" id="btn-explainer-action" class="glass-button action-btn w-full py-4 rounded-full font-bold text-xl uppercase tracking-widest text-blue-100 hover:text-white border-blue-500/50 hover:border-blue-400">
-                    Vysvětlit mi to
-                </button>
-            </div>
+          <button type="button" onclick="runGemini('explainer')" id="btn-explainer-action" class="synth-btn synth-btn--primary synth-btn--lg w-full">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="4 17 10 11 4 5" />
+              <line x1="12" y1="19" x2="20" y2="19" />
+            </svg>
+            <span>Vysvětlit kód</span>
+          </button>
+        </div>
 
-            <div class="flex-1 glass-panel p-1 rounded-2xl w-full">
-                <div class="glass-panel-inner p-6 rounded-xl h-full overflow-y-auto custom-scrollbar min-h-[400px]">
-                    <label class="block text-lg font-bold text-cyan-400 uppercase mb-4">Lidské vysvětlení</label>
-                    <div id="explainer-result" class="prose prose-invert max-w-none text-sm">
-                        <p class="text-gray-400 italic">Zatím žádné vysvětlení.</p>
-                    </div>
-                </div>
-            </div>
-        </main>
+        <section class="synth-panel p-6 flex flex-col min-h-[380px] overflow-y-auto custom-scrollbar" data-spotlight>
+          <label class="synth-label">Lidské vysvětlení</label>
+          <div id="explainer-result" class="synth-prose flex-grow">
+            <p class="text-[#5A6472] font-mono text-xs uppercase tracking-wider">Zatím žádné vysvětlení...</p>
+          </div>
+        </section>
+      </div>
+
     </div>
-    <script src="script.js"></script>
+  </main>
+
+  <script type="module" src="js/shell.js"></script>
+  <script src="script.js"></script>
 </body>
-
-
 </html>

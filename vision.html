@@ -1,85 +1,119 @@
 <!DOCTYPE html>
 <html lang="cs">
-
 <head>
-    <meta charset="UTF-8">
-    <title>Vision Coder | Stepa's Synth</title>
-    <link rel="icon" type="image/png" href="favicon.png">
-
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/tokyo-night-dark.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOD_01 // VISION_ENGINE | SYNTH OS</title>
+  <link rel="icon" type="image/png" href="favicon%20(1).png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&subset=latin-ext&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/tokyo-night-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <link rel="stylesheet" href="css/synth-os.css">
 </head>
+<body class="synth-workspace" data-active-nav="tools" data-sync-status="synced">
 
-<body class="font-sans min-h-screen text-gray-200">
+  <main class="synth-shell-main">
+    <div class="w-full max-w-5xl mx-auto px-5 sm:px-8 py-8 flex flex-col gap-6">
 
-    <div class="space-background"></div>
-    <div class="stars"></div>
+      <!-- Module Header -->
+      <header class="synth-panel synth-crosshairs p-6" data-spotlight>
+        <span class="synth-xhair synth-xhair--tl" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--tr" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--bl" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--br" aria-hidden="true"></span>
 
-    <div class="relative z-10 flex flex-col min-h-screen">
-
-        <header class="header-bar p-4 relative flex items-center justify-center shadow-xl h-20">
-            <h1 class="text-2xl font-bold text-green-400 tracking-wider drop-shadow-md absolute left-4 md:left-8">
-                VISION CODER
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="font-mono text-[11px] uppercase tracking-[0.16em] text-[#00E5FF] mb-1.5">
+              MOD_01 // VISION_ENGINE
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#F3F4F6]">
+              Vision Coder
             </h1>
-            <a href="index.html" class="glass-button px-8 py-2 rounded-full font-bold uppercase tracking-widest text-sm hover:text-white no-underline">
-                 Menu
-            </a>
-        </header>
+            <p class="mt-1 text-sm text-[#8B949E]">
+              Nahraj screenshot nebo ruční náčrt rozhraní a nech Gemini vygenerovat HTML + Tailwind CSS.
+            </p>
+          </div>
+          <a href="tools.html" class="synth-btn synth-btn--sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5" />
+              <path d="m12 19-7-7 7-7" />
+            </svg>
+            <span>Zpět na Tools</span>
+          </a>
+        </div>
+      </header>
 
-        <main class="flex-grow flex flex-col items-center p-8 space-y-8 max-w-5xl mx-auto w-full">
+      <!-- Upload Panel -->
+      <section class="synth-panel p-6" data-spotlight>
+        <label class="synth-label">Nahraj screenshot nebo náčrt</label>
+        <input type="file" id="imageInput" accept="image/*" class="hidden" onchange="previewImage()">
 
-            <div class="glass-panel p-1 rounded-2xl w-full">
-                <div class="glass-panel-inner p-6 rounded-xl text-center">
-                    <label class="block text-lg font-bold text-green-400 uppercase mb-4">Nahraj Screenshot nebo Náčrt</label>
+        <div onclick="document.getElementById('imageInput').click()" id="drop-zone" class="border-2 border-dashed border-[#2A3444] hover:border-[#00E5FF]/55 hover:bg-[#0B0E14] rounded-xl p-8 cursor-pointer transition-all flex flex-col items-center justify-center min-h-[210px] text-center">
+          <div class="w-12 h-12 rounded-xl bg-[#05070A] border border-[#1E242E] flex items-center justify-center text-[#00E5FF] mb-3">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21 15 16 10 5 21" />
+            </svg>
+          </div>
+          <p class="font-mono text-xs uppercase tracking-wider text-[#8B949E]">
+            Klikni sem a vyber obrázek (PNG, JPG, WEBP)
+          </p>
+          <img id="imagePreview" alt="Náhled nahraného obrázku" class="mt-5 max-h-64 rounded-lg hidden border border-[#1E242E] shadow-lg">
+        </div>
+      </section>
 
-                    <input type="file" id="imageInput" accept="image/*" class="hidden" onchange="previewImage()">
+      <!-- Action Switch -->
+      <div class="flex justify-center">
+        <button type="button" onclick="runGemini('vision')" id="btn-vision-action" class="synth-btn synth-btn--primary synth-btn--lg w-full sm:w-auto sm:min-w-[280px]">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span>Analyzovat a kódovat</span>
+        </button>
+      </div>
 
-                    <div onclick="document.getElementById('imageInput').click()" class="border-2 border-dashed border-green-500/30 rounded-xl p-10 cursor-pointer hover:bg-white/5 transition-all flex flex-col items-center justify-center min-h-[200px]" id="drop-zone">
-                        <span class="text-4xl mb-2">📷</span>
-                        <p class="text-sm text-gray-400">Klikni sem a vyber obrázek</p>
-                        <img id="imagePreview" class="mt-4 max-h-64 rounded-lg hidden shadow-lg border border-white/20">
-                    </div>
-                </div>
-            </div>
+      <!-- Output Panel -->
+      <section class="synth-panel p-6 flex-grow flex flex-col gap-4" data-spotlight>
+        <div class="flex items-center justify-between gap-3">
+          <label class="synth-label !mb-0">Vygenerovaný kód (HTML / Tailwind)</label>
+          <button type="button" onclick="copyToClipboard('vision-result')" class="synth-btn synth-btn--sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            <span>Kopírovat</span>
+          </button>
+        </div>
+        <pre class="synth-code-block min-h-[260px] m-0 custom-scrollbar"><code id="vision-result" class="language-html block text-sm"></code></pre>
+      </section>
 
-            <button onclick="runGemini('vision')" id="btn-vision-action" class="glass-button action-btn px-12 py-4 rounded-full font-bold text-xl uppercase tracking-widest text-green-100 hover:text-white border-green-500/50 hover:border-green-400">
-                👁️ Analyzovat a kódovat
-            </button>
-
-            <div class="glass-panel p-1 rounded-2xl w-full flex-grow">
-                <div class="glass-panel-inner p-6 rounded-xl min-h-[300px]">
-                    <div class="flex justify-between items-center mb-4">
-                        <label class="block text-lg font-bold text-purple-400 uppercase">Vygenerovaný Kód</label>
-                        <button onclick="copyToClipboard('vision-result')" class="glass-button text-xs px-3 py-1 rounded-full">Kopírovat</button>
-                    </div>
-                    <pre><code id="vision-result" class="language-html rounded-xl block overflow-x-auto h-full text-sm custom-scrollbar"></code></pre>
-                </div>
-            </div>
-        </main>
     </div>
+  </main>
 
-    <script src="script.js"></script>
+  <script type="module" src="js/shell.js"></script>
+  <script src="script.js"></script>
+  <script>
+    function previewImage() {
+      const file = document.getElementById('imageInput').files[0];
+      const preview = document.getElementById('imagePreview');
+      const dropText = document.querySelector('#drop-zone p');
 
-    <script>
-        function previewImage() {
-            const file = document.getElementById('imageInput').files[0];
-            const preview = document.getElementById('imagePreview');
-            const dropText = document.querySelector('#drop-zone p');
-
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    preview.src = e.target.result;
-                    preview.classList.remove('hidden');
-                    dropText.textContent = "Vybráno: " + file.name;
-                }
-                reader.readAsDataURL(file);
-            }
-        }
-    </script>
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          preview.src = e.target.result;
+          preview.classList.remove('hidden');
+          dropText.textContent = 'VYBRÁNO: ' + file.name;
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+  </script>
 </body>
-
-
 </html>
