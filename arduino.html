@@ -1,66 +1,99 @@
 <!DOCTYPE html>
 <html lang="cs">
-
 <head>
-    <meta charset="UTF-8">
-    <title>Arduino Studio | Stepa's Synth</title>
-    <link rel="icon" type="image/png" href="favicon.png">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/tokyo-night-dark.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/markdown-it@14.0.0/dist/markdown-it.min.js"></script>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOD_05 // ARDUINO_STUDIO | SYNTH OS</title>
+  <link rel="icon" type="image/png" href="favicon%20(1).png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&subset=latin-ext&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/tokyo-night-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/markdown-it@14.0.0/dist/markdown-it.min.js"></script>
+  <link rel="stylesheet" href="css/synth-os.css">
 </head>
+<body class="synth-workspace" data-active-nav="tools" data-sync-status="synced">
 
-<body class="font-sans min-h-screen text-gray-200">
+  <main class="synth-shell-main">
+    <div class="w-full max-w-6xl mx-auto px-5 sm:px-8 py-8 flex flex-col gap-6 flex-grow">
 
-    <div class="space-background"></div>
-    <div class="stars"></div>
+      <!-- Module Header -->
+      <header class="synth-panel synth-crosshairs p-6" data-spotlight="mint">
+        <span class="synth-xhair synth-xhair--tl" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--tr" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--bl" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--br" aria-hidden="true"></span>
 
-    <div class="relative z-10 flex flex-col min-h-screen">
-        <header class="header-bar p-4 relative flex items-center justify-center shadow-xl h-20">
-            <h1 class="text-2xl font-bold text-orange-500 tracking-wider drop-shadow-md absolute left-4 md:left-8">
-                ARDUINO MAKER
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="font-mono text-[11px] uppercase tracking-[0.16em] text-[#00FFA3] mb-1.5">
+              MOD_05 // ARDUINO_STUDIO
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#F3F4F6]">
+              Arduino &amp; Hardware
             </h1>
-            <a href="school.html" class="glass-button px-8 py-2 rounded-full font-bold uppercase tracking-widest text-sm hover:text-white no-underline">
-                Zpět
-            </a>
-        </header>
+            <p class="mt-1 text-sm text-[#8B949E]">
+              Popiš požadované zapojení a získej seznam součástek, instrukce i firmware (.ino).
+            </p>
+          </div>
+          <a href="tools.html" class="synth-btn synth-btn--sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5" />
+              <path d="m12 19-7-7 7-7" />
+            </svg>
+            <span>Zpět na Tools</span>
+          </a>
+        </div>
+      </header>
 
-        <main class="flex-grow flex flex-col p-6 gap-6 max-w-7xl mx-auto w-full">
-            <div class="glass-panel p-1 rounded-2xl w-full">
-                <div class="glass-panel-inner p-6 rounded-xl">
-                    <label class="block text-lg font-bold text-orange-400 uppercase mb-2">Co chceš sestavit?</label>
-                    <textarea id="arduino-prompt" placeholder="Např: Udělej semafor s 3 LEDkami..." class="glass-textarea w-full h-32 rounded-xl p-4 resize-none"></textarea>
-                </div>
-            </div>
+      <!-- Prompt Panel -->
+      <section class="synth-panel p-6" data-spotlight="mint">
+        <label for="arduino-prompt" class="synth-label">Co chceš sestavit?</label>
+        <textarea id="arduino-prompt" placeholder="Např: Udělej semafor se 3 LEDkami a tlačítkem pro chodce..." class="synth-textarea h-32 resize-none custom-scrollbar"></textarea>
+      </section>
 
-            <button onclick="runGemini('arduino')" id="btn-arduino-action" class="glass-button action-btn w-full py-4 rounded-full font-bold text-xl uppercase tracking-widest text-orange-100 hover:text-white border-orange-500/50 hover:border-orange-400">
-                Sestavit Projekt
+      <!-- Action Switch -->
+      <button type="button" onclick="runGemini('arduino')" id="btn-arduino-action" class="synth-btn synth-btn--mint synth-btn--lg w-full">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="4" width="16" height="16" rx="2" />
+          <rect x="9" y="9" width="6" height="6" />
+          <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
+        </svg>
+        <span>Sestavit projekt</span>
+      </button>
+
+      <!-- Split Output -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 flex-grow min-h-[380px]">
+        <section class="synth-panel p-6 flex flex-col overflow-y-auto custom-scrollbar" data-spotlight="mint">
+          <label class="synth-label">Návod na zapojení &amp; součástky</label>
+          <div id="arduino-wiring" class="synth-prose flex-grow">
+            <p class="text-[#5A6472] font-mono text-xs uppercase tracking-wider">Zde se objeví návod na zapojení...</p>
+          </div>
+        </section>
+
+        <section class="synth-panel p-6 flex flex-col overflow-hidden" data-spotlight>
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <label class="synth-label !mb-0">Kód (.ino)</label>
+            <button type="button" onclick="copyToClipboard('arduino-code')" class="synth-btn synth-btn--sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span>Kopírovat</span>
             </button>
+          </div>
+          <pre class="synth-code-block flex-grow m-0 custom-scrollbar"><code id="arduino-code" class="language-cpp block text-sm">void setup() {
+  // Připraveno k vygenerování firmware
+}</code></pre>
+        </section>
+      </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 flex-grow min-h-[400px]">
-                <div class="glass-panel p-1 rounded-2xl w-full h-full">
-                    <div class="glass-panel-inner p-6 rounded-xl h-full overflow-y-auto custom-scrollbar">
-                        <label class="block text-lg font-bold text-orange-300 uppercase mb-4">Návod na zapojení</label>
-                        <div id="arduino-wiring" class="prose prose-invert max-w-none text-sm">
-                            <p class="text-gray-400 italic">Zde se objeví návod...</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="glass-panel p-1 rounded-2xl w-full h-full flex flex-col">
-                    <div class="glass-panel-inner p-6 rounded-xl h-full flex flex-col overflow-hidden">
-                        <div class="flex justify-between items-center mb-4">
-                            <label class="block text-lg font-bold text-blue-400 uppercase">Kód (.ino)</label>
-                            <button onclick="copyToClipboard('arduino-code')" class="glass-button text-xs px-3 py-1 rounded-full">Kopírovat</button>
-                        </div>
-                        <pre class="flex-grow overflow-auto custom-scrollbar mb-0"><code id="arduino-code" class="language-cpp rounded-xl block h-full text-sm">void setup() { ... }</code></pre>
-                    </div>
-                </div>
-            </div>
-        </main>
     </div>
-    <script src="script.js"></script>
-</body>
+  </main>
 
+  <script type="module" src="js/shell.js"></script>
+  <script src="script.js"></script>
+</body>
 </html>

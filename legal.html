@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SYS // LEGAL &amp; PRIVACY | SYNTH OS</title>
+  <link rel="icon" type="image/png" href="favicon%20(1).png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&subset=latin-ext&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/synth-os.css">
+</head>
+<body class="synth-workspace" data-active-nav="account" data-auth-required="false" data-sync-status="local">
+
+  <main class="synth-shell-main">
+    <div class="w-full max-w-4xl mx-auto px-5 sm:px-8 py-8 sm:py-10 flex flex-col gap-6">
+
+      <!-- Legal Header -->
+      <header class="synth-panel synth-crosshairs p-6 sm:p-7" data-spotlight>
+        <span class="synth-xhair synth-xhair--tl" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--tr" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--bl" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--br" aria-hidden="true"></span>
+
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#00E5FF] mb-2">
+              <span class="synth-led-dot synth-led-dot--cyan"></span>
+              <span>SYS // LEGAL &amp; PRIVACY</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-[#F3F4F6]">
+              Právní informace &amp; Ochrana soukromí
+            </h1>
+            <p class="mt-1.5 text-sm text-[#8B949E]">
+              Transparentní přehled zpracování dat, nulového trackingu a podmínek používání SYNTH OS.
+            </p>
+          </div>
+
+          <a id="legal-back-btn" href="index.html" class="synth-btn synth-btn--sm">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5" />
+              <path d="m12 19-7-7 7-7" />
+            </svg>
+            <span id="legal-back-label">Zpět do systému</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- 1. Zásady ochrany osobních údajů (GDPR) -->
+      <section class="synth-panel synth-crosshairs p-6 sm:p-7 flex flex-col gap-5" data-spotlight="mint">
+        <span class="synth-xhair synth-xhair--tl" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--tr" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--bl" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--br" aria-hidden="true"></span>
+
+        <div class="flex items-center justify-between gap-3 pb-4 border-b border-[#1E242E]">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-[#05070A] border border-[#1E242E] flex items-center justify-center text-[#00FFA3]">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+            </div>
+            <div>
+              <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#00FFA3]">01 // PRIVACY_POLICY (GDPR)</div>
+              <h2 class="text-xl font-bold text-[#F3F4F6]">Zásady ochrany osobních údajů</h2>
+            </div>
+          </div>
+          <span class="synth-badge synth-badge--mint">NO TRACKERS</span>
+        </div>
+
+        <div class="space-y-4 text-sm text-[#D8DEE9] leading-relaxed">
+          <div>
+            <h3 class="font-mono text-xs uppercase tracking-[0.12em] text-[#00E5FF] mb-1.5">
+              Jaká data ukládáme
+            </h3>
+            <ul class="list-disc pl-5 space-y-1.5 text-[#8B949E]">
+              <li>
+                <strong class="text-[#F3F4F6]">Firebase Authentication:</strong> přihlašovací e-mail a unikátní identifikátor účtu (<code class="text-[#00E5FF]">UID</code>) výhradně pro zabezpečené přihlášení do aplikace.
+              </li>
+              <li>
+                <strong class="text-[#F3F4F6]">Cloud Firestore:</strong> uživatelská přezdívka, tvůj vlastní Gemini API klíč (pokud jej uložíš pro synchronizaci napříč zařízeními) a data tvých projektů (názvy, popisy, štítky, komprimované náhledové fotky, checkpointy, kusovníky, blueprinty, devlogy a historie mentora) izolovaná výhradně pod tvým <code class="text-[#00E5FF]">UID</code>.
+              </li>
+              <li>
+                <strong class="text-[#F3F4F6]">Lokální paměť prohlížeče (localStorage / IndexedDB):</strong> technická cache přezdívky, API klíče pro volání AI nástrojů přímo z tvého prohlížeče a případné lokálně označené soubory (<code class="text-[#00E5FF]">LOCAL ONLY</code>).
+              </li>
+            </ul>
+          </div>
+
+          <hr class="synth-divider">
+
+          <div>
+            <h3 class="font-mono text-xs uppercase tracking-[0.12em] text-[#00E5FF] mb-1.5">
+              Žádné trackery, reklamy ani předávání dat
+            </h3>
+            <p class="text-[#8B949E]">
+              SYNTH OS nepoužívá žádné reklamní sítě, analytické měřicí skripty ani marketingové či profilovací cookies. Osobní údaje ani obsah tvých projektů nejsou prodávány ani předávány žádným třetím stranám. Při aktivním vyvolání AI funkce posílá prohlížeč dotaz přímo do Google Gemini API pod tvým vlastním API klíčem.
+            </p>
+          </div>
+
+          <hr class="synth-divider">
+
+          <div>
+            <h3 class="font-mono text-xs uppercase tracking-[0.12em] text-[#00E5FF] mb-1.5">
+              Právo na výmaz dat (GDPR)
+            </h3>
+            <p class="text-[#8B949E]">
+              Svůj účet i veškerá cloudová data (profil, projekty i jejich podkolekce) můžeš kdykoliv trvale a okamžitě smazat přímo v sekci
+              <a href="account.html" class="text-[#00E5FF] hover:text-[#00FFA3] underline underline-offset-4 transition-colors">SYS // ACCOUNT</a>
+              tlačítkem „Smazat účet a cloudová data“.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Podmínky použití & Vyloučení odpovědnosti (Disclaimer) -->
+      <section class="synth-panel synth-crosshairs p-6 sm:p-7 flex flex-col gap-5" data-spotlight>
+        <span class="synth-xhair synth-xhair--tl" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--tr" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--bl" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--br" aria-hidden="true"></span>
+
+        <div class="flex items-center justify-between gap-3 pb-4 border-b border-[#1E242E]">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-[#05070A] border border-[#1E242E] flex items-center justify-center text-[#F59E0B]">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+            </div>
+            <div>
+              <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#F59E0B]">02 // TERMS &amp; DISCLAIMER</div>
+              <h2 class="text-xl font-bold text-[#F3F4F6]">Podmínky použití &amp; Vyloučení odpovědnosti</h2>
+            </div>
+          </div>
+          <span class="synth-badge synth-badge--warn">ADVISORY TOOL</span>
+        </div>
+
+        <div class="space-y-4 text-sm text-[#8B949E] leading-relaxed">
+          <p>
+            <strong class="text-[#F3F4F6]">Podpůrný charakter aplikace:</strong> SYNTH OS je osobní pracovní, vývojový a studijní nástroj poskytovaný „tak, jak je“ (as-is) bez záruky bezchybnosti či nepřetržité dostupnosti.
+          </p>
+
+          <p>
+            <strong class="text-[#F3F4F6]">Omezení AI výstupů:</strong> Veškeré výstupy generované pomocí umělé inteligence — včetně zdrojového kódu, matematických výpočtů, chemických rovnic, návrhů elektrických a hardwarových zapojení (např. Arduino / ESP32), odhadů cen a kusovníků (BOM) — mohou obsahovat nepřesnosti, halucinace nebo nebezpečné návrhy.
+          </p>
+
+          <div class="rounded-lg bg-[#080B10] border border-[#F59E0B]/30 p-4 text-[#D8DEE9]">
+            <div class="font-mono text-[11px] uppercase tracking-[0.14em] text-[#F59E0B] mb-1.5">
+              ODPOVĚDNOST UŽIVATELE
+            </div>
+            <p class="text-sm text-[#8B949E] m-0">
+              Před fyzickým zapojením součástek, napájením obvodů, spuštěním vygenerovaného kódu nebo nákupem dílů si vždy ověř správnost a bezpečnost řešení podle oficiálních datasheetů a norem. Za bezpečnost reálného zapojení i za správu, kvóty a případné náklady vlastního Gemini API klíče odpovídá výhradně uživatel.
+            </p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script type="module" src="js/shell.js"></script>
+  <script type="module">
+    document.addEventListener('DOMContentLoaded', () => {
+      const hasUser = Boolean((localStorage.getItem('SYNTH_USERNAME') || '').trim());
+      const backBtn = document.getElementById('legal-back-btn');
+      const backLabel = document.getElementById('legal-back-label');
+      if (!hasUser && backBtn && backLabel) {
+        backBtn.href = 'login.html';
+        backLabel.textContent = 'Zpět na přihlášení';
+      }
+    });
+  </script>
+</body>
+</html>

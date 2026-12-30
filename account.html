@@ -1,179 +1,443 @@
 <!DOCTYPE html>
 <html lang="cs">
 <head>
-    <meta charset="UTF-8">
-    <title>Můj Účet | Stepa's Synth</title>
-    <link rel="icon" type="image/png" href="favicon.png">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SYS // ACCOUNT | SYNTH OS</title>
+  <link rel="icon" type="image/png" href="favicon%20(1).png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&subset=latin-ext&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/synth-os.css">
 </head>
-<body class="font-sans min-h-screen text-gray-200">
+<body class="synth-workspace" data-active-nav="account" data-auth-required="false" data-sync-status="syncing">
 
-    <div class="space-background"></div>
-    <div class="stars"></div>
+  <main class="synth-shell-main">
+    <div class="w-full max-w-5xl mx-auto px-5 sm:px-8 py-8 sm:py-10 flex flex-col gap-6">
 
-    <div class="relative z-10 flex flex-col min-h-screen">
-        <header class="header-bar p-4 relative flex items-center justify-center shadow-xl h-20">
-            <h1 class="text-2xl font-bold text-blue-400 tracking-wider absolute left-8">NASTAVENÍ ÚČTU</h1>
-            <a href="index.html" class="glass-button px-8 py-2 rounded-full font-bold uppercase tracking-widest text-sm hover:text-white no-underline">
-                Zpět do Menu
-            </a>
-        </header>
+      <!-- Page Header -->
+      <header class="synth-panel synth-crosshairs p-6 sm:p-7" data-spotlight>
+        <span class="synth-xhair synth-xhair--tl" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--tr" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--bl" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--br" aria-hidden="true"></span>
 
-        <main class="flex-grow flex items-center justify-center p-6 w-full max-w-4xl mx-auto">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
-                
-                <!-- ID Karta -->
-                <div class="glass-panel p-1 rounded-3xl">
-                    <div class="glass-panel-inner p-8 rounded-3xl flex flex-col items-center text-center">
-                        <div class="w-32 h-32 rounded-full bg-blue-500/10 border-2 border-blue-500/50 flex items-center justify-center text-2xl font-bold text-blue-300 mb-4 relative shadow-[0_0_20px_rgba(59,130,246,0.3)] tracking-widest">
-                            USR
-                            <span class="absolute bottom-2 right-2 w-6 h-6 rounded-full bg-green-500 border-4 border-[#0a0a0f] shadow-[0_0_10px_#22c55e]"></span>
-                        </div>
-                        <h2 id="acc-username" class="text-3xl font-bold text-white tracking-widest mb-1">NAČÍTÁNÍ...</h2>
-                        <p class="text-green-400 font-bold text-sm tracking-wider">STATUS: ONLINE</p>
-                        
-                        <div class="mt-8 pt-6 border-t border-white/10 w-full text-left">
-                            <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Změnit přezdívku</label>
-                            <div class="flex gap-4">
-                                <input type="text" id="new-username-input" placeholder="Nové jméno..." class="glass-textarea w-full rounded-xl p-3 text-sm">
-                                <button id="btn-save-name" class="glass-button px-6 rounded-xl font-bold text-xs uppercase tracking-widest text-blue-400 hover:text-white border-blue-500/30 hover:border-blue-500">
-                                    Uložit
-                                </button>
-                            </div>
-                        </div>
-
-                        <button id="btn-logout" class="glass-button w-full py-3 rounded-full font-bold text-xs uppercase tracking-widest text-red-400 border-red-500/30 hover:border-red-500 hover:text-white mt-8">
-                            Odhlásit se
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Systémové nastavení -->
-                <div class="glass-panel p-1 rounded-3xl">
-                    <div class="glass-panel-inner p-8 rounded-3xl flex flex-col gap-6">
-                        <h3 class="text-xl font-bold text-blue-400 uppercase tracking-widest border-b border-white/10 pb-4">Systémová konfigurace</h3>
-                        
-                       <div>
-                    <!-- TADY JE TEN NOVÝ ODKAZ -->
-                    <div class="flex justify-between items-end mb-2">
-                        <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest">Gemini AI Engine Key</label>
-                        <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-[10px] font-bold text-blue-400 hover:text-blue-300 uppercase tracking-widest transition-colors">
-                            Získat klíč ↗
-                        </a>
-                    </div>
-                    <!-- KONEC ODKAZU -->
-                    
-                    <div class="flex flex-col gap-2">
-                        <input type="password" id="apiKey" placeholder="Vlož svůj tajný API klíč..." class="glass-textarea api-input w-full rounded-xl p-3 text-sm">
-                        <button id="btn-save-api" class="glass-button w-full py-2 rounded-xl font-bold text-xs uppercase tracking-widest text-green-400 border-green-500/30 hover:border-green-500 hover:text-white">
-                            Uložit klíč do cloudu
-                        </button>
-                    </div>
-                </div>
-                        <div class="mt-4">
-                            <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Cloudové Úložiště</label>
-                            <button class="glass-button w-full py-3 rounded-xl text-sm font-bold tracking-widest uppercase flex items-center justify-center gap-3 border-white/10 opacity-50 cursor-not-allowed" disabled>
-                                Připojit Google Drive (Brzy)
-                            </button>
-                        </div>
-                    </div>
-                </div>
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#00E5FF] mb-2">
+              <span class="synth-led-dot synth-led-dot--cyan"></span>
+              <span>SYS // ACCOUNT_CONFIG</span>
             </div>
-        </main>
+            <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-[#F3F4F6]">
+              Nastavení účtu
+            </h1>
+            <p class="mt-1.5 text-sm text-[#8B949E]">
+              Správa identity operátora, cloudové konfigurace Gemini AI enginu a ochrany soukromí.
+            </p>
+          </div>
+
+          <a href="index.html" class="synth-btn synth-btn--sm">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5" />
+              <path d="m12 19-7-7 7-7" />
+            </svg>
+            <span>Command Deck</span>
+          </a>
+        </div>
+      </header>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- ID Karta operátora -->
+        <section class="synth-panel synth-crosshairs p-6 sm:p-7 flex flex-col justify-between gap-6" data-spotlight>
+          <span class="synth-xhair synth-xhair--tl" aria-hidden="true"></span>
+          <span class="synth-xhair synth-xhair--tr" aria-hidden="true"></span>
+          <span class="synth-xhair synth-xhair--bl" aria-hidden="true"></span>
+          <span class="synth-xhair synth-xhair--br" aria-hidden="true"></span>
+
+          <div class="flex flex-col items-center text-center pt-2">
+            <div class="relative w-24 h-24 rounded-2xl bg-[#05070A] border border-[#2A3444] flex items-center justify-center font-mono text-xl font-bold tracking-[0.18em] text-[#00E5FF] mb-4 shadow-[0_0_24px_rgba(0,229,255,0.14)]">
+              USR
+              <span class="absolute -bottom-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#00FFA3] border-4 border-[#0D1015] shadow-[0_0_10px_#00FFA3]"></span>
+            </div>
+
+            <h2 id="acc-username" class="text-2xl sm:text-3xl font-bold text-[#F3F4F6] tracking-wide">
+              NAČÍTÁNÍ...
+            </h2>
+            <p id="acc-email" class="mt-1 font-mono text-xs text-[#8B949E]"></p>
+            <div class="mt-2.5">
+              <span class="synth-badge synth-badge--mint">
+                <span class="synth-led-dot synth-led-dot--mint"></span>
+                <span>STATUS: ONLINE</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="pt-6 border-t border-[#1E242E] flex flex-col gap-5">
+            <div>
+              <label for="new-username-input" class="synth-label">Změnit přezdívku</label>
+              <div class="flex flex-col sm:flex-row gap-3">
+                <input type="text" id="new-username-input" maxlength="100" placeholder="Nové jméno operátora..." class="synth-input">
+                <button type="button" id="btn-save-name" class="synth-btn synth-btn--primary shrink-0">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                    <polyline points="17 21 17 13 7 13 7 21" />
+                    <polyline points="7 3 7 8 15 8" />
+                  </svg>
+                  <span>Uložit</span>
+                </button>
+              </div>
+            </div>
+
+            <hr class="synth-divider">
+
+            <button type="button" id="btn-logout" class="synth-btn w-full">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+              <span>Odhlásit se</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Systémová konfigurace -->
+        <section class="synth-panel synth-crosshairs p-6 sm:p-7 flex flex-col justify-between gap-6" data-spotlight="mint">
+          <span class="synth-xhair synth-xhair--tl" aria-hidden="true"></span>
+          <span class="synth-xhair synth-xhair--tr" aria-hidden="true"></span>
+          <span class="synth-xhair synth-xhair--bl" aria-hidden="true"></span>
+          <span class="synth-xhair synth-xhair--br" aria-hidden="true"></span>
+
+          <div class="flex flex-col gap-6">
+            <div class="flex items-center justify-between pb-4 border-b border-[#1E242E]">
+              <div>
+                <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#00FFA3]">
+                  CLOUD // ENGINE_KEYS
+                </div>
+                <h3 class="text-xl font-bold text-[#F3F4F6] mt-1">
+                  Systémová konfigurace
+                </h3>
+              </div>
+              <div class="w-9 h-9 rounded-lg bg-[#05070A] border border-[#1E242E] flex items-center justify-center text-[#00FFA3]">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="7.5" cy="15.5" r="4.5" />
+                  <path d="m21 2-9.6 9.6" />
+                  <path d="m15.5 7.5 3 3L22 7l-3-3" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Gemini AI Engine Key -->
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <label for="apiKey" class="synth-label !mb-0">Gemini AI Engine Key</label>
+                <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#00E5FF] hover:text-[#00FFA3] transition-colors no-underline">
+                  <span>Získat klíč</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7" />
+                    <path d="M8 7h9v9" />
+                  </svg>
+                </a>
+              </div>
+
+              <div class="flex flex-col gap-3">
+                <div class="relative">
+                  <input type="password" id="apiKey" placeholder="Vlož svůj tajný API klíč..." class="synth-input synth-input--mono pr-20">
+                  <button type="button" id="btn-toggle-key" class="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#8B949E] hover:text-[#00E5FF] transition-colors px-2 py-1">
+                    UKAŽ
+                  </button>
+                </div>
+                <button type="button" id="btn-save-api" class="synth-btn synth-btn--mint w-full">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
+                  </svg>
+                  <span>Uložit klíč do cloudu</span>
+                </button>
+              </div>
+              <p class="mt-2 font-mono text-[11px] text-[#5A6472]">
+                Klíč se synchronizuje do Firestore pod tvým účtem a je automaticky dostupný ve všech modulech 02 // TOOLS.
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-5 border-t border-[#1E242E]">
+            <label class="synth-label">Cloudové úložiště</label>
+            <button type="button" class="synth-btn w-full" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <ellipse cx="12" cy="5" rx="9" ry="3" />
+                <path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5" />
+                <path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3" />
+              </svg>
+              <span>Připojit Google Drive (Brzy)</span>
+            </button>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- GDPR, Soukromí & Smazání účtu -->
+      <section class="synth-panel synth-crosshairs p-6 sm:p-7 border-[#EF4444]/25" data-spotlight>
+        <span class="synth-xhair synth-xhair--tl" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--tr" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--bl" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--br" aria-hidden="true"></span>
+
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#EF4444]">
+              <span class="synth-led-dot synth-led-dot--danger"></span>
+              <span>SYS // PRIVACY &amp; GDPR_PURGE</span>
+            </div>
+            <h3 class="text-lg font-bold text-[#F3F4F6]">
+              Soukromí a trvalé smazání dat
+            </h3>
+            <p class="text-sm text-[#8B949E] max-w-2xl">
+              Trvalým smazáním účtu nenávratně odstraníš svůj profil, uložený Gemini API klíč, všechny projekty i jejich podkolekce ve Firestore a svůj účet ve Firebase Authentication.
+            </p>
+            <div class="pt-1">
+              <a href="legal.html" class="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#8B949E] hover:text-[#00E5FF] transition-colors no-underline">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+                <span>Zásady ochrany soukromí &amp; Podmínky použití (legal.html)</span>
+              </a>
+            </div>
+          </div>
+
+          <button type="button" id="btn-open-gdpr-delete" class="synth-btn synth-btn--danger shrink-0 self-start md:self-center">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+            </svg>
+            <span>Smazat účet a cloudová data</span>
+          </button>
+        </div>
+      </section>
+
     </div>
+  </main>
 
-<script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+  <!-- GDPR Confirmation Modal (Selective Glassmorphism) -->
+  <div id="gdpr-delete-modal" class="fixed inset-0 bg-[#05070A]/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="gdpr-modal-title">
+    <div class="synth-glass synth-crosshairs w-full max-w-md p-6 sm:p-7 bg-[#0D1015]/95 border-[#EF4444]/35 shadow-[0_24px_64px_rgba(0,0,0,0.85)]">
+      <span class="synth-xhair synth-xhair--tl" aria-hidden="true"></span>
+      <span class="synth-xhair synth-xhair--tr" aria-hidden="true"></span>
+      <span class="synth-xhair synth-xhair--bl" aria-hidden="true"></span>
+      <span class="synth-xhair synth-xhair--br" aria-hidden="true"></span>
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyDknPhhEs5zKT4gNQsLpRnK24Twgj_ZHQ4",
-            authDomain: "stepasynthx.firebaseapp.com",
-            projectId: "stepasynthx",
-            storageBucket: "stepasynthx.firebasestorage.app",
-            messagingSenderId: "339372657",
-            appId: "1:339372657:web:0d183c351d7aad2ed849d0",
-            measurementId: "G-PD5NCZG9YH"
-        };
+      <div class="flex items-center justify-between border-b border-[#1E242E] pb-4 mb-5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-[#2A1318] border border-[#EF4444]/40 flex items-center justify-center text-[#EF4444]">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+              <line x1="12" y1="9" x2="12" y2="13" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+          </div>
+          <div>
+            <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#EF4444]">GDPR // IRREVERSIBLE_PURGE</div>
+            <h2 id="gdpr-modal-title" class="text-lg font-bold text-[#F3F4F6]">Smazat účet a cloudová data?</h2>
+          </div>
+        </div>
+        <button type="button" id="btn-close-gdpr-modal" class="text-[#8B949E] hover:text-[#F3F4F6] p-1.5 rounded-lg hover:bg-white/5 transition-colors" aria-label="Zavřít okno">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
 
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
+      <form id="gdpr-delete-form" class="flex flex-col gap-4">
+        <p class="text-sm text-[#8B949E] leading-relaxed">
+          Tato akce nenávratně smaže dokument uživatele, všechny projekty a jejich podkolekce (<code class="text-[#F3F4F6]">blueprints</code>, <code class="text-[#F3F4F6]">devlogs</code>, <code class="text-[#F3F4F6]">mentorChat</code>) ve Firestore a následně smaže účet ve Firebase Auth.
+        </p>
 
-        let currentUserUid = null;
+        <div>
+          <label for="gdpr-delete-password" class="synth-label">Aktuální heslo (pro bezpečnostní ověření)</label>
+          <input type="password" id="gdpr-delete-password" autocomplete="current-password" required placeholder="Zadej své heslo..." class="synth-input synth-input--mono">
+        </div>
 
-        // Kontrola přihlášení a okamžité stažení dat z Cloudu
-        onAuthStateChanged(auth, async (user) => {
-            if (user) {
-                currentUserUid = user.uid;
-                
-                // 1. Zkusíme stáhnout čerstvá data přímo z cloudu (Firestore)
-                try {
-                    const userDocRef = doc(db, "users", user.uid);
-                    const userDoc = await getDoc(userDocRef);
-                    
-                    if (userDoc.exists()) {
-                        const cloudData = userDoc.data();
-                        // Uložíme stažená data do mobilu/PC
-                        if (cloudData.username) localStorage.setItem('SYNTH_USERNAME', cloudData.username);
-                        if (cloudData.apiKey) localStorage.setItem('SYNTH_API_KEY', cloudData.apiKey);
-                    }
-                } catch (error) {
-                    console.error("Chyba při stahování profilu z cloudu:", error);
-                }
+        <div>
+          <label for="gdpr-delete-confirm" class="synth-label">Pro potvrzení napiš SMAZAT</label>
+          <input type="text" id="gdpr-delete-confirm" autocomplete="off" required placeholder="SMAZAT" class="synth-input synth-input--mono uppercase">
+        </div>
 
-                // 2. Vykreslíme data na obrazovku
-                document.getElementById('acc-username').innerText = localStorage.getItem('SYNTH_USERNAME') || "Uživatel";
-                const savedKey = localStorage.getItem('SYNTH_API_KEY');
-                if (savedKey) document.getElementById('apiKey').value = savedKey;
+        <div id="gdpr-delete-error" class="hidden rounded-lg bg-[#EF4444]/10 border border-[#EF4444]/35 px-3.5 py-2.5 font-mono text-xs text-[#FCA5A5]" role="alert"></div>
 
-            } else {
-                window.location.href = 'login.html';
-            }
+        <div class="flex justify-end gap-3 pt-3 border-t border-[#1E242E]">
+          <button type="button" id="btn-cancel-gdpr-delete" class="synth-btn">
+            Zrušit
+          </button>
+          <button type="submit" id="btn-confirm-gdpr-delete" class="synth-btn synth-btn--danger">
+            Trvale smazat vše
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Přepínání viditelnosti API klíče (nezávislé na načtení Firebase SDK)
+    const toggleKeyBtn = document.getElementById('btn-toggle-key');
+    if (toggleKeyBtn) {
+      toggleKeyBtn.addEventListener('click', () => {
+        const input = document.getElementById('apiKey');
+        if (input.type === 'password') {
+          input.type = 'text';
+          toggleKeyBtn.textContent = 'SKRYJ';
+        } else {
+          input.type = 'password';
+          toggleKeyBtn.textContent = 'UKAŽ';
+        }
+      });
+    }
+  </script>
+  <script type="module" src="js/shell.js"></script>
+  <script type="module">
+    import {
+      watchAuth,
+      updateUserProfile,
+      signOutUser,
+      deleteAccountAndCloudData
+    } from './js/firebase-client.js';
+
+    let currentUserUid = null;
+
+    const accUsernameEl = document.getElementById('acc-username');
+    const accEmailEl = document.getElementById('acc-email');
+    const apiKeyInput = document.getElementById('apiKey');
+    const newNameInput = document.getElementById('new-username-input');
+
+    const gdprModal = document.getElementById('gdpr-delete-modal');
+    const gdprForm = document.getElementById('gdpr-delete-form');
+    const gdprPwdInput = document.getElementById('gdpr-delete-password');
+    const gdprConfirmInput = document.getElementById('gdpr-delete-confirm');
+    const gdprErrorEl = document.getElementById('gdpr-delete-error');
+    const gdprSubmitBtn = document.getElementById('btn-confirm-gdpr-delete');
+
+    function showGdprError(msg) {
+      if (!msg) {
+        gdprErrorEl.classList.add('hidden');
+        gdprErrorEl.textContent = '';
+      } else {
+        gdprErrorEl.textContent = msg;
+        gdprErrorEl.classList.remove('hidden');
+      }
+    }
+
+    function openGdprModal() {
+      showGdprError('');
+      gdprForm.reset();
+      gdprModal.classList.remove('hidden');
+      setTimeout(() => gdprPwdInput.focus(), 40);
+    }
+
+    function closeGdprModal() {
+      gdprModal.classList.add('hidden');
+      gdprForm.reset();
+      showGdprError('');
+    }
+
+    // Kontrola přihlášení a okamžité stažení dat z Cloudu přes centrální firebase-client.js
+    watchAuth((user) => {
+      currentUserUid = user.uid;
+      accUsernameEl.textContent = localStorage.getItem('SYNTH_USERNAME') || 'Uživatel';
+      accEmailEl.textContent = user.email || '';
+
+      const savedKey = localStorage.getItem('SYNTH_API_KEY');
+      if (savedKey) apiKeyInput.value = savedKey;
+    });
+
+    // Uložit přezdívku do cloudu
+    document.getElementById('btn-save-name').addEventListener('click', async () => {
+      if (!currentUserUid) return;
+      const newName = newNameInput.value.trim();
+      if (newName.length < 2) {
+        window.SynthShell?.showToast('Jméno musí mít aspoň 2 znaky.', 'warn');
+        return;
+      }
+
+      try {
+        await updateUserProfile(currentUserUid, { username: newName });
+        accUsernameEl.textContent = newName;
+        newNameInput.value = '';
+        window.SynthShell?.showToast('Jméno uloženo do cloudu.', 'mint');
+      } catch (error) {
+        window.SynthShell?.showToast('Chyba při ukládání: ' + error.message, 'danger', 4000);
+      }
+    });
+
+    // Uložit API klíč do cloudu
+    document.getElementById('btn-save-api').addEventListener('click', async () => {
+      if (!currentUserUid) return;
+      const apiKey = apiKeyInput.value.trim();
+      if (!apiKey) {
+        window.SynthShell?.showToast('Klíč je prázdný.', 'warn');
+        return;
+      }
+
+      try {
+        await updateUserProfile(currentUserUid, { apiKey });
+        window.SynthShell?.showToast('API klíč bezpečně uložen do cloudu.', 'mint');
+      } catch (error) {
+        window.SynthShell?.showToast('Chyba při ukládání klíče: ' + error.message, 'danger', 4000);
+      }
+    });
+
+    // Odhlášení
+    document.getElementById('btn-logout').addEventListener('click', async () => {
+      await signOutUser();
+      window.location.href = 'login.html';
+    });
+
+    // GDPR smazání účtu a cloudových dat
+    document.getElementById('btn-open-gdpr-delete').addEventListener('click', openGdprModal);
+    document.getElementById('btn-close-gdpr-modal').addEventListener('click', closeGdprModal);
+    document.getElementById('btn-cancel-gdpr-delete').addEventListener('click', closeGdprModal);
+    gdprModal.addEventListener('click', (e) => {
+      if (e.target === gdprModal) closeGdprModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !gdprModal.classList.contains('hidden')) {
+        closeGdprModal();
+      }
+    });
+
+    gdprForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUserUid) return;
+
+      const pwd = gdprPwdInput.value;
+      const confirmWord = gdprConfirmInput.value.trim().toUpperCase();
+
+      if (!pwd) {
+        showGdprError('Zadej své aktuální heslo pro ověření identity.');
+        gdprPwdInput.focus();
+        return;
+      }
+      if (confirmWord !== 'SMAZAT') {
+        showGdprError('Pro potvrzení napiš přesně slovo SMAZAT.');
+        gdprConfirmInput.focus();
+        return;
+      }
+
+      showGdprError('');
+      gdprSubmitBtn.disabled = true;
+      gdprSubmitBtn.textContent = 'OVĚŘUJI...';
+
+      try {
+        await deleteAccountAndCloudData(pwd, (stage) => {
+          gdprSubmitBtn.textContent = stage;
         });
-
-        // Tlačítko: Uložit jméno do cloudu
-        document.getElementById('btn-save-name').addEventListener('click', async () => {
-            if (!currentUserUid) return;
-            const newName = document.getElementById('new-username-input').value.trim();
-            if (newName.length < 2) return alert("Jméno musí mít aspoň 2 znaky.");
-            
-            try {
-                await setDoc(doc(db, "users", currentUserUid), { username: newName }, { merge: true });
-                localStorage.setItem('SYNTH_USERNAME', newName);
-                document.getElementById('acc-username').innerText = newName;
-                document.getElementById('new-username-input').value = '';
-                alert("Jméno uloženo do cloudu!");
-            } catch (error) {
-                alert("Chyba při ukládání: " + error.message);
-            }
-        });
-
-        // Tlačítko: Uložit API klíč do cloudu
-        document.getElementById('btn-save-api').addEventListener('click', async () => {
-            if (!currentUserUid) return;
-            const apiKey = document.getElementById('apiKey').value.trim();
-            if (!apiKey) return alert("Klíč je prázdný.");
-            
-            try {
-                await setDoc(doc(db, "users", currentUserUid), { apiKey: apiKey }, { merge: true });
-                localStorage.setItem('SYNTH_API_KEY', apiKey);
-                alert("API klíč bezpečně uložen do cloudu!");
-            } catch (error) {
-                alert("Chyba při ukládání klíče: " + error.message);
-            }
-        });
-
-        // Odhlášení
-        document.getElementById('btn-logout').addEventListener('click', () => {
-            signOut(auth).then(() => {
-                localStorage.removeItem('SYNTH_USERNAME');
-                localStorage.removeItem('SYNTH_API_KEY');
-                window.location.href = 'login.html';
-            });
-        });
-    </script>
+        window.location.replace('login.html');
+      } catch (err) {
+        showGdprError(err.message || 'Smazání účtu selhalo.');
+        gdprSubmitBtn.disabled = false;
+        gdprSubmitBtn.textContent = 'Trvale smazat vše';
+      }
+    });
+  </script>
 </body>
 </html>

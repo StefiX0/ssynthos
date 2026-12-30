@@ -1,60 +1,88 @@
 <!DOCTYPE html>
 <html lang="cs">
-
 <head>
-    <meta charset="UTF-8">
-    <title>Laboratoř | Stepa's Synth</title>
-    <link rel="icon" type="image/png" href="favicon.png">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/markdown-it@14.0.0/dist/markdown-it.min.js"></script>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOD_07 // STEM_LAB | SYNTH OS</title>
+  <link rel="icon" type="image/png" href="favicon%20(1).png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&subset=latin-ext&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/markdown-it@14.0.0/dist/markdown-it.min.js"></script>
+  <link rel="stylesheet" href="css/synth-os.css">
 </head>
+<body class="synth-workspace" data-active-nav="tools" data-sync-status="synced">
 
-<body class="font-sans min-h-screen text-gray-200">
+  <main class="synth-shell-main">
+    <div class="w-full max-w-5xl mx-auto px-5 sm:px-8 py-8 flex flex-col gap-6 flex-grow">
 
-    <div class="space-background"></div>
-    <div class="stars"></div>
+      <!-- Module Header -->
+      <header class="synth-panel synth-crosshairs p-6" data-spotlight="mint">
+        <span class="synth-xhair synth-xhair--tl" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--tr" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--bl" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--br" aria-hidden="true"></span>
 
-    <div class="relative z-10 flex flex-col min-h-screen">
-        <header class="header-bar p-4 relative flex items-center justify-center shadow-xl h-20">
-            <h1 class="text-2xl font-bold text-green-500 tracking-wider drop-shadow-md absolute left-4 md:left-8">
-                 LABORATOŘ
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="font-mono text-[11px] uppercase tracking-[0.16em] text-[#00FFA3] mb-1.5">
+              MOD_07 // STEM_LAB
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#F3F4F6]">
+              Laboratoř — Chemie &amp; Elektro
             </h1>
-            <a href="school.html" class="glass-button px-8 py-2 rounded-full font-bold uppercase tracking-widest text-sm hover:text-white no-underline">
-                Zpět
-            </a>
-        </header>
+            <p class="mt-1 text-sm text-[#8B949E]">
+              Vyčíslování chemických rovnic a elektrotechnické výpočty obvodů s podrobným postupem.
+            </p>
+          </div>
+          <a href="tools.html" class="synth-btn synth-btn--sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5" />
+              <path d="m12 19-7-7 7-7" />
+            </svg>
+            <span>Zpět na Tools</span>
+          </a>
+        </div>
+      </header>
 
-        <main class="flex-grow flex flex-col items-center p-8 space-y-8 max-w-5xl mx-auto w-full">
-            <div class="glass-panel p-1 rounded-2xl w-full">
-                <div class="glass-panel-inner p-6 rounded-xl">
-                    <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-4">
-                        <label class="block text-lg font-bold text-green-400 uppercase">Zadání problému</label>
-                        <select id="lab-mode" class="glass-select border-green-500/30 hover:border-green-400">
-                            <option value="chem"> Chemie</option>
-                            <option value="electro"> Elektro</option>
-                        </select>
-                    </div>
-                    <textarea id="lab-prompt" placeholder="Např: Vyčísli rovnici H2 + O2 -> H2O..." class="glass-textarea w-full h-40 rounded-xl p-4 resize-none"></textarea>
-                </div>
-            </div>
+      <!-- Problem Input -->
+      <section class="synth-panel p-6 flex flex-col gap-4" data-spotlight="mint">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <label for="lab-prompt" class="synth-label !mb-0">Zadání problému</label>
+          <select id="lab-mode" class="synth-select sm:w-52 font-mono text-xs" aria-label="Obor laboratoře">
+            <option value="chem">Chemie</option>
+            <option value="electro">Elektro</option>
+          </select>
+        </div>
 
-            <button onclick="runGemini('lab')" id="btn-lab-action" class="glass-button action-btn px-12 py-4 rounded-full font-bold text-xl uppercase tracking-widest text-green-100 hover:text-white border-green-500/50 hover:border-green-400">
-                Analyzovat
-            </button>
+        <textarea id="lab-prompt" placeholder="Např: Vyčísli rovnici H2 + O2 -> H2O nebo spočítej odpor děliče napětí..." class="synth-textarea h-40 resize-none custom-scrollbar"></textarea>
+      </section>
 
-            <div class="glass-panel p-1 rounded-2xl w-full flex-grow">
-                <div class="glass-panel-inner p-6 rounded-xl min-h-[300px] overflow-y-auto custom-scrollbar">
-                    <label class="block text-lg font-bold text-green-300 uppercase mb-4">Výsledek analýzy</label>
-                    <div id="lab-result" class="prose prose-invert max-w-none text-sm">
-                        <p class="text-gray-400 italic">Zde se objeví výpočet...</p>
-                    </div>
-                </div>
-            </div>
-        </main>
+      <!-- Action Switch -->
+      <div class="flex justify-center">
+        <button type="button" onclick="runGemini('lab')" id="btn-lab-action" class="synth-btn synth-btn--mint synth-btn--lg w-full sm:w-auto sm:min-w-[260px]">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 3h6" />
+            <path d="M10 3v6.5L4.8 18.6A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.4L14 9.5V3" />
+            <path d="M7.5 15h9" />
+          </svg>
+          <span>Analyzovat</span>
+        </button>
+      </div>
+
+      <!-- Analysis Result -->
+      <section class="synth-panel p-6 flex-grow flex flex-col min-h-[280px] overflow-y-auto custom-scrollbar" data-spotlight="mint">
+        <label class="synth-label">Výsledek analýzy</label>
+        <div id="lab-result" class="synth-prose flex-grow">
+          <p class="text-[#5A6472] font-mono text-xs uppercase tracking-wider">Zde se objeví výpočet...</p>
+        </div>
+      </section>
+
     </div>
-    <script src="script.js"></script>
+  </main>
+
+  <script type="module" src="js/shell.js"></script>
+  <script src="script.js"></script>
 </body>
-
-
 </html>

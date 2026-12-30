@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>02 // TOOLS | SYNTH OS</title>
+  <link rel="icon" type="image/png" href="favicon%20(1).png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&subset=latin-ext&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/synth-os.css">
+</head>
+<body class="synth-workspace" data-active-nav="tools" data-sync-status="synced">
+
+  <main class="synth-shell-main">
+    <div class="w-full max-w-6xl mx-auto px-5 sm:px-8 py-8 sm:py-10 flex flex-col gap-6">
+
+      <!-- Module 02 Header -->
+      <header class="synth-panel synth-crosshairs p-6 sm:p-7" data-spotlight>
+        <span class="synth-xhair synth-xhair--tl" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--tr" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--bl" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--br" aria-hidden="true"></span>
+
+        <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#00E5FF] mb-2">
+              <span class="synth-led-dot synth-led-dot--cyan"></span>
+              <span>02 // TOOLS // RACK_BAY</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-[#F3F4F6]">
+              AI Moduly &amp; Utility
+            </h1>
+            <p class="mt-2 text-sm text-[#8B949E] max-w-2xl">
+              Všechny specializované AI nástroje sjednocené v jednom rack rozhraní. Vyber modul pro okamžité spuštění.
+            </p>
+          </div>
+
+          <div class="flex flex-col items-start md:items-end gap-2">
+            <a href="account.html" id="tools-api-status" class="synth-badge synth-badge--warn no-underline hover:opacity-90 transition-opacity">
+              <span class="synth-led-dot synth-led-dot--warn"></span>
+              <span>CHECKING GEMINI KEY</span>
+            </a>
+            <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#5A6472]">
+              ENGINE: GEMINI-2.5-FLASH
+            </span>
+          </div>
+        </div>
+
+        <hr class="synth-divider my-5">
+
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="synth-filter-group" role="tablist" aria-label="Filtr kategorií nástrojů">
+            <button type="button" class="synth-filter-btn is-active" data-filter="all" role="tab" aria-selected="true">
+              ALL [07]
+            </button>
+            <button type="button" class="synth-filter-btn" data-filter="code" role="tab" aria-selected="false">
+              CODE [04]
+            </button>
+            <button type="button" class="synth-filter-btn" data-filter="stem" role="tab" aria-selected="false">
+              HARDWARE &amp; STEM [03]
+            </button>
+          </div>
+
+          <div class="font-mono text-[11px] uppercase tracking-[0.12em] text-[#8B949E]">
+            ZOBRAZENO: <span id="tools-visible-count" class="text-[#F3F4F6] font-semibold tabular-nums">07</span> / 07
+          </div>
+        </div>
+      </header>
+
+      <!-- Rack-Module Stacked Horizontal Cards -->
+      <section id="tools-rack" class="flex flex-col gap-3" aria-label="Seznam AI nástrojů">
+
+        <!-- MOD_01 // VISION_ENGINE -->
+        <article class="synth-rack-card" data-spotlight data-category="code" data-accent="cyan">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="synth-rack-icon">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="font-mono text-xs font-semibold tracking-[0.1em] text-[#F3F4F6] truncate">
+                <span class="text-[#00E5FF]">MOD_01</span> // VISION_ENGINE
+              </div>
+              <div class="text-xs text-[#5A6472] font-mono mt-0.5 truncate">
+                Vision Coder
+              </div>
+            </div>
+          </div>
+
+          <p class="synth-rack-desc text-sm text-[#8B949E] m-0 leading-snug">
+            Převod screenshotu nebo UI náčrtu na čistý HTML a Tailwind CSS kód.
+          </p>
+
+          <div class="synth-rack-actions flex items-center gap-3">
+            <span class="synth-badge synth-badge--mint js-mod-status">
+              <span class="synth-led-dot synth-led-dot--mint"></span>
+              <span>READY</span>
+            </span>
+            <a href="vision.html" class="synth-btn synth-btn--primary synth-btn--sm">
+              <span>LAUNCH</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17 17 7" />
+                <path d="M8 7h9v9" />
+              </svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- MOD_02 // CODE_GENERATOR -->
+        <article class="synth-rack-card" data-spotlight data-category="code" data-accent="cyan">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="synth-rack-icon">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="16 18 22 12 16 6" />
+                <polyline points="8 6 2 12 8 18" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="font-mono text-xs font-semibold tracking-[0.1em] text-[#F3F4F6] truncate">
+                <span class="text-[#00E5FF]">MOD_02</span> // CODE_GENERATOR
+              </div>
+              <div class="text-xs text-[#5A6472] font-mono mt-0.5 truncate">
+                Generátor kódu
+              </div>
+            </div>
+          </div>
+
+          <p class="synth-rack-desc text-sm text-[#8B949E] m-0 leading-snug">
+            Generování zdrojového kódu ze zadání v Python, C/C++, C#, JavaScript, HTML a CSS.
+          </p>
+
+          <div class="synth-rack-actions flex items-center gap-3">
+            <span class="synth-badge synth-badge--mint js-mod-status">
+              <span class="synth-led-dot synth-led-dot--mint"></span>
+              <span>READY</span>
+            </span>
+            <a href="generator.html" class="synth-btn synth-btn--primary synth-btn--sm">
+              <span>LAUNCH</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17 17 7" />
+                <path d="M8 7h9v9" />
+              </svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- MOD_03 // CODE_HUMANIZER -->
+        <article class="synth-rack-card" data-spotlight="mint" data-category="code" data-accent="mint">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="synth-rack-icon">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="4" y1="21" x2="4" y2="14" />
+                <line x1="4" y1="10" x2="4" y2="3" />
+                <line x1="12" y1="21" x2="12" y2="12" />
+                <line x1="12" y1="8" x2="12" y2="3" />
+                <line x1="20" y1="21" x2="20" y2="16" />
+                <line x1="20" y1="12" x2="20" y2="3" />
+                <line x1="2" y1="14" x2="6" y2="14" />
+                <line x1="10" y1="8" x2="14" y2="8" />
+                <line x1="18" y1="16" x2="22" y2="16" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="font-mono text-xs font-semibold tracking-[0.1em] text-[#F3F4F6] truncate">
+                <span class="text-[#00FFA3]">MOD_03</span> // CODE_HUMANIZER
+              </div>
+              <div class="text-xs text-[#5A6472] font-mono mt-0.5 truncate">
+                Stylizace &amp; Humanizer
+              </div>
+            </div>
+          </div>
+
+          <p class="synth-rack-desc text-sm text-[#8B949E] m-0 leading-snug">
+            Refaktoring a stylizace kódu podle vybraných konvencí nebo vlastního vzoru.
+          </p>
+
+          <div class="synth-rack-actions flex items-center gap-3">
+            <span class="synth-badge synth-badge--mint js-mod-status">
+              <span class="synth-led-dot synth-led-dot--mint"></span>
+              <span>READY</span>
+            </span>
+            <a href="humanizer.html" class="synth-btn synth-btn--mint synth-btn--sm">
+              <span>LAUNCH</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17 17 7" />
+                <path d="M8 7h9v9" />
+              </svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- MOD_04 // CODE_EXPLAINER -->
+        <article class="synth-rack-card" data-spotlight data-category="code" data-accent="cyan">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="synth-rack-icon">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="4 17 10 11 4 5" />
+                <line x1="12" y1="19" x2="20" y2="19" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="font-mono text-xs font-semibold tracking-[0.1em] text-[#F3F4F6] truncate">
+                <span class="text-[#00E5FF]">MOD_04</span> // CODE_EXPLAINER
+              </div>
+              <div class="text-xs text-[#5A6472] font-mono mt-0.5 truncate">
+                Vysvětlovač kódu
+              </div>
+            </div>
+          </div>
+
+          <p class="synth-rack-desc text-sm text-[#8B949E] m-0 leading-snug">
+            Strukturovaný rozbor a lidské vysvětlení logiky složitého zdrojového kódu.
+          </p>
+
+          <div class="synth-rack-actions flex items-center gap-3">
+            <span class="synth-badge synth-badge--mint js-mod-status">
+              <span class="synth-led-dot synth-led-dot--mint"></span>
+              <span>READY</span>
+            </span>
+            <a href="explainer.html" class="synth-btn synth-btn--primary synth-btn--sm">
+              <span>LAUNCH</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17 17 7" />
+                <path d="M8 7h9v9" />
+              </svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- MOD_05 // ARDUINO_STUDIO -->
+        <article class="synth-rack-card" data-spotlight="mint" data-category="stem" data-accent="mint">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="synth-rack-icon">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="4" width="16" height="16" rx="2" />
+                <rect x="9" y="9" width="6" height="6" />
+                <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="font-mono text-xs font-semibold tracking-[0.1em] text-[#F3F4F6] truncate">
+                <span class="text-[#00FFA3]">MOD_05</span> // ARDUINO_STUDIO
+              </div>
+              <div class="text-xs text-[#5A6472] font-mono mt-0.5 truncate">
+                Arduino &amp; Hardware
+              </div>
+            </div>
+          </div>
+
+          <p class="synth-rack-desc text-sm text-[#8B949E] m-0 leading-snug">
+            Seznam součástek, návod na zapojení obvodu a generování C++ firmware kódu (.ino).
+          </p>
+
+          <div class="synth-rack-actions flex items-center gap-3">
+            <span class="synth-badge synth-badge--mint js-mod-status">
+              <span class="synth-led-dot synth-led-dot--mint"></span>
+              <span>READY</span>
+            </span>
+            <a href="arduino.html" class="synth-btn synth-btn--mint synth-btn--sm">
+              <span>LAUNCH</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17 17 7" />
+                <path d="M8 7h9v9" />
+              </svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- MOD_06 // MATH_PLOTTER -->
+        <article class="synth-rack-card" data-spotlight data-category="stem" data-accent="cyan">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="synth-rack-icon">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 3v18h18" />
+                <path d="m7 15 4-4 3 3 5-7" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="font-mono text-xs font-semibold tracking-[0.1em] text-[#F3F4F6] truncate">
+                <span class="text-[#00E5FF]">MOD_06</span> // MATH_PLOTTER
+              </div>
+              <div class="text-xs text-[#5A6472] font-mono mt-0.5 truncate">
+                Matika &amp; Grafy
+              </div>
+            </div>
+          </div>
+
+          <p class="synth-rack-desc text-sm text-[#8B949E] m-0 leading-snug">
+            Výpočet příkladů z textu nebo fotografie včetně Python Matplotlib kódu pro vykreslení grafu.
+          </p>
+
+          <div class="synth-rack-actions flex items-center gap-3">
+            <span class="synth-badge synth-badge--mint js-mod-status">
+              <span class="synth-led-dot synth-led-dot--mint"></span>
+              <span>READY</span>
+            </span>
+            <a href="math.html" class="synth-btn synth-btn--primary synth-btn--sm">
+              <span>LAUNCH</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17 17 7" />
+                <path d="M8 7h9v9" />
+              </svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- MOD_07 // STEM_LAB -->
+        <article class="synth-rack-card" data-spotlight="mint" data-category="stem" data-accent="mint">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="synth-rack-icon">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 3h6" />
+                <path d="M10 3v6.5L4.8 18.6A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.4L14 9.5V3" />
+                <path d="M7.5 15h9" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="font-mono text-xs font-semibold tracking-[0.1em] text-[#F3F4F6] truncate">
+                <span class="text-[#00FFA3]">MOD_07</span> // STEM_LAB
+              </div>
+              <div class="text-xs text-[#5A6472] font-mono mt-0.5 truncate">
+                Chemie &amp; Elektro
+              </div>
+            </div>
+          </div>
+
+          <p class="synth-rack-desc text-sm text-[#8B949E] m-0 leading-snug">
+            Vyčíslování chemických rovnic a řešení elektrotechnických výpočtů s vysvětlením postupu.
+          </p>
+
+          <div class="synth-rack-actions flex items-center gap-3">
+            <span class="synth-badge synth-badge--mint js-mod-status">
+              <span class="synth-led-dot synth-led-dot--mint"></span>
+              <span>READY</span>
+            </span>
+            <a href="lab.html" class="synth-btn synth-btn--mint synth-btn--sm">
+              <span>LAUNCH</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17 17 7" />
+                <path d="M8 7h9v9" />
+              </svg>
+            </a>
+          </div>
+        </article>
+
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="js/shell.js"></script>
+  <script type="module">
+    function updateModuleStatuses() {
+      const hasKey = Boolean(
+        (localStorage.getItem('SYNTH_API_KEY') || localStorage.getItem('GEMINI_API_KEY') || '').trim()
+      );
+
+      const headerBadge = document.getElementById('tools-api-status');
+      if (headerBadge) {
+        headerBadge.className = `synth-badge no-underline transition-opacity hover:opacity-90 ${
+          hasKey ? 'synth-badge--mint' : 'synth-badge--warn'
+        }`;
+        headerBadge.innerHTML = hasKey
+          ? '<span class="synth-led-dot synth-led-dot--mint"></span><span>GEMINI API: READY</span>'
+          : '<span class="synth-led-dot synth-led-dot--warn"></span><span>NASTAVIT GEMINI API KLÍČ</span>';
+      }
+
+      document.querySelectorAll('.js-mod-status').forEach((badge) => {
+        badge.className = `synth-badge js-mod-status ${hasKey ? 'synth-badge--mint' : 'synth-badge--warn'}`;
+        badge.innerHTML = hasKey
+          ? '<span class="synth-led-dot synth-led-dot--mint"></span><span>READY</span>'
+          : '<span class="synth-led-dot synth-led-dot--warn"></span><span>KEY NEEDED</span>';
+      });
+    }
+
+    function initCategoryFilter() {
+      const buttons = document.querySelectorAll('.synth-filter-btn');
+      const cards = document.querySelectorAll('#tools-rack .synth-rack-card');
+      const countEl = document.getElementById('tools-visible-count');
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = btn.dataset.filter;
+          buttons.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+
+          let visible = 0;
+          cards.forEach((card) => {
+            const show = filter === 'all' || card.dataset.category === filter;
+            card.classList.toggle('hidden', !show);
+            if (show) visible += 1;
+          });
+
+          if (countEl) {
+            countEl.textContent = String(visible).padStart(2, '0');
+          }
+        });
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateModuleStatuses();
+      initCategoryFilter();
+    });
+    window.addEventListener('storage', updateModuleStatuses);
+  </script>
+</body>
+</html>
