@@ -30,6 +30,10 @@ import {
   writeBatch,
   serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
+import {
+  deleteLocalFilesForProject,
+  clearAllLocalFiles
+} from './local-files.js';
 
 export const firebaseConfig = {
   apiKey: 'AIzaSyDknPhhEs5zKT4gNQsLpRnK24Twgj_ZHQ4',
@@ -442,6 +446,51 @@ export async function createProject(uid, data) {
   }
 }
 
+export function normalizeSkillTree(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const rawBranches = Array.isArray(src.branches) ? src.branches : [];
+  const rawNodes = Array.isArray(src.nodes) ? src.nodes : [];
+
+  const branches = [];
+  const branchIds = new Set();
+  for (let i = 0; i < rawBranches.length && branches.length < 50; i++) {
+    const b = rawBranches[i];
+    const name = String(b?.name || '').trim().slice(0, 60);
+    if (!name) continue;
+    const id = String(b?.id || `br_${i + 1}`).slice(0, 48);
+    if (branchIds.has(id)) continue;
+    branchIds.add(id);
+    const rawColor = String(b?.color || '#00E5FF').trim();
+    const color = /^#[0-9a-fA-F]{6}$/.test(rawColor) ? rawColor : '#00E5FF';
+    branches.push({ id, name, color });
+  }
+
+  const allowedImportance = new Set(['core', 'important', 'optional']);
+  const allowedStatus = new Set(['none', 'learning', 'mastered']);
+  const nodes = [];
+  const nodeIds = new Set();
+
+  for (let i = 0; i < rawNodes.length && nodes.length < 300; i++) {
+    const n = rawNodes[i];
+    const title = String(n?.title || '').trim().slice(0, 120);
+    if (!title) continue;
+    const id = String(n?.id || `sk_${i + 1}`).slice(0, 48);
+    if (nodeIds.has(id)) continue;
+    nodeIds.add(id);
+    const branchId = branchIds.has(String(n?.branchId || ''))
+      ? String(n.branchId)
+      : branches[0]?.id || 'br_default';
+    const importance = allowedImportance.has(n?.importance) ? n.importance : 'important';
+    const status = allowedStatus.has(n?.status) ? n.status : 'none';
+    const notes = String(n?.notes || '').trim().slice(0, 2000);
+    const parentId = n?.parentId ? String(n.parentId).slice(0, 48) : null;
+
+    nodes.push({ id, title, branchId, importance, status, notes, parentId });
+  }
+
+  return { branches, nodes };
+}
+
 export async function updateProject(uid, projectId, patch) {
   if (!projectId) throw new Error('Chybí ID projektu.');
 
@@ -470,6 +519,9 @@ export async function updateProject(uid, projectId, patch) {
   }
   if (patch.bom !== undefined) {
     cleanPatch.bom = normalizeBomItems(patch.bom);
+  }
+  if (patch.skillTree !== undefined) {
+    cleanPatch.skillTree = normalizeSkillTree(patch.skillTree);
   }
   if (patch.progress !== undefined) {
     const p = Number(patch.progress);
@@ -509,6 +561,254 @@ export async function deleteProject(uid, projectId) {
       await deleteCollectionDocs(collection(db, 'users', uid, 'projects', projectId, sub));
     }
     await deleteDoc(doc(db, 'users', uid, 'projects', projectId));
+    await deleteLocalFilesForProject(projectId);
+    setSyncState('synced');
+  } catch (error) {
+    setSyncState('error', 'CLOUD: DEL ERR');
+    throw error;
+  }
+}
+
+/* ==========================================================================
+   PROJECT SUBCOLLECTIONS: BLUEPRINTS, DEVLOGS, MENTOR CHAT
+   ========================================================================== */
+
+const MAX_BLUEPRINT_DATAURL_LENGTH = 395000;
+
+export function subscribeBlueprints(uid, projectId, onItems, onError) {
+  const colRef = collection(db, 'users', uid, 'projects', projectId, 'blueprints');
+  return onSnapshot(
+    colRef,
+    (snap) => {
+      const items = snap.docs.map((d) => {
+        const data = d.data() || {};
+        return {
+          id: d.id,
+          name: String(data.name || data.title || 'Bez názvu'),
+          type: String(data.type || (data.dataUrl ? 'image' : 'link')),
+          description: String(data.description || ''),
+          dataUrl:
+            typeof data.dataUrl === 'string' &&
+            SAFE_RASTER_DATA_URL_RE.test(data.dataUrl) &&
+            data.dataUrl.length <= MAX_BLUEPRINT_DATAURL_LENGTH
+              ? data.dataUrl
+              : null,
+          url: isSafeHttpUrl(data.url) ? data.url : '',
+          provider: String(data.provider || ''),
+          mimeType: String(data.mimeType || ''),
+          fileName: String(data.fileName || ''),
+          byteSize: Number(data.byteSize) || 0,
+          width: Number(data.width) || 0,
+          height: Number(data.height) || 0,
+          createdAt: data.createdAt || null
+        };
+      });
+      items.sort((a, b) => toEpochMs(b.createdAt) - toEpochMs(a.createdAt));
+      onItems(items);
+    },
+    (error) => {
+      console.error('Chyba odběru blueprints:', error);
+      if (typeof onError === 'function') onError(error);
+    }
+  );
+}
+
+export async function addBlueprintItem(uid, projectId, item) {
+  const name = String(item?.name || '').trim().slice(0, 200);
+  if (!name) throw new Error('Název položky je povinný.');
+
+  const type = item?.type === 'image' ? 'image' : 'link';
+  const payload = {
+    name,
+    type,
+    description: String(item?.description || '').trim().slice(0, 2000),
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  };
+
+  if (type === 'image') {
+    const dataUrl = String(item?.dataUrl || '');
+    if (!SAFE_RASTER_DATA_URL_RE.test(dataUrl)) {
+      throw new Error('Obrázek musí být v rastrovém formátu (PNG, JPG, WEBP, GIF).');
+    }
+    if (dataUrl.length > MAX_BLUEPRINT_DATAURL_LENGTH) {
+      throw new Error('Komprimovaný obrázek překračuje limit pro Firestore.');
+    }
+    payload.dataUrl = dataUrl;
+    if (item?.mimeType) payload.mimeType = String(item.mimeType).slice(0, 100);
+    if (item?.fileName) payload.fileName = String(item.fileName).slice(0, 255);
+    if (Number.isFinite(Number(item?.byteSize))) payload.byteSize = Math.max(0, Math.round(Number(item.byteSize)));
+    if (Number.isFinite(Number(item?.width))) payload.width = Math.max(0, Math.round(Number(item.width)));
+    if (Number.isFinite(Number(item?.height))) payload.height = Math.max(0, Math.round(Number(item.height)));
+  } else {
+    const url = String(item?.url || '').trim();
+    if (!isSafeHttpUrl(url)) {
+      throw new Error('Externí odkaz musí začínat na https:// nebo http://.');
+    }
+    payload.url = url;
+    payload.provider = String(item?.provider || 'Externí odkaz').trim().slice(0, 80);
+  }
+
+  setSyncState('syncing');
+  try {
+    const ref = await addDoc(collection(db, 'users', uid, 'projects', projectId, 'blueprints'), payload);
+    setSyncState('synced');
+    return ref.id;
+  } catch (error) {
+    setSyncState('error', 'CLOUD: WRITE ERR');
+    throw error;
+  }
+}
+
+export async function deleteBlueprintItem(uid, projectId, itemId) {
+  setSyncState('syncing');
+  try {
+    await deleteDoc(doc(db, 'users', uid, 'projects', projectId, 'blueprints', itemId));
+    setSyncState('synced');
+  } catch (error) {
+    setSyncState('error', 'CLOUD: DEL ERR');
+    throw error;
+  }
+}
+
+export function subscribeDevlogs(uid, projectId, onItems, onError) {
+  const colRef = collection(db, 'users', uid, 'projects', projectId, 'devlogs');
+  return onSnapshot(
+    colRef,
+    (snap) => {
+      const items = snap.docs.map((d) => {
+        const data = d.data() || {};
+        return {
+          id: d.id,
+          title: String(data.title || ''),
+          content: String(data.content || ''),
+          category: String(data.category || 'note'),
+          pinned: Boolean(data.pinned),
+          createdAt: data.createdAt || null,
+          updatedAt: data.updatedAt || null
+        };
+      });
+      items.sort((a, b) => {
+        if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+        return toEpochMs(b.createdAt) - toEpochMs(a.createdAt);
+      });
+      onItems(items);
+    },
+    (error) => {
+      console.error('Chyba odběru devlogs:', error);
+      if (typeof onError === 'function') onError(error);
+    }
+  );
+}
+
+export async function addDevlogEntry(uid, projectId, entry) {
+  const title = String(entry?.title || '').trim().slice(0, 200);
+  const content = String(entry?.content || '').trim().slice(0, 30000);
+  if (!title && !content) throw new Error('Vyplň nadpis nebo text devlog záznamu.');
+
+  const payload = {
+    title,
+    content,
+    category: String(entry?.category || 'update').trim().slice(0, 60),
+    pinned: Boolean(entry?.pinned),
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  };
+
+  setSyncState('syncing');
+  try {
+    const ref = await addDoc(collection(db, 'users', uid, 'projects', projectId, 'devlogs'), payload);
+    setSyncState('synced');
+    return ref.id;
+  } catch (error) {
+    setSyncState('error', 'CLOUD: WRITE ERR');
+    throw error;
+  }
+}
+
+export async function updateDevlogEntry(uid, projectId, logId, patch) {
+  const cleanPatch = { updatedAt: serverTimestamp() };
+  if (patch.title !== undefined) cleanPatch.title = String(patch.title || '').trim().slice(0, 200);
+  if (patch.content !== undefined) cleanPatch.content = String(patch.content || '').trim().slice(0, 30000);
+  if (patch.category !== undefined) cleanPatch.category = String(patch.category || 'update').trim().slice(0, 60);
+  if (patch.pinned !== undefined) cleanPatch.pinned = Boolean(patch.pinned);
+
+  setSyncState('syncing');
+  try {
+    await updateDoc(doc(db, 'users', uid, 'projects', projectId, 'devlogs', logId), cleanPatch);
+    setSyncState('synced');
+  } catch (error) {
+    setSyncState('error', 'CLOUD: WRITE ERR');
+    throw error;
+  }
+}
+
+export async function deleteDevlogEntry(uid, projectId, logId) {
+  setSyncState('syncing');
+  try {
+    await deleteDoc(doc(db, 'users', uid, 'projects', projectId, 'devlogs', logId));
+    setSyncState('synced');
+  } catch (error) {
+    setSyncState('error', 'CLOUD: DEL ERR');
+    throw error;
+  }
+}
+
+export function subscribeMentorChat(uid, projectId, onMessages, onError) {
+  const colRef = collection(db, 'users', uid, 'projects', projectId, 'mentorChat');
+  return onSnapshot(
+    colRef,
+    (snap) => {
+      const items = snap.docs.map((d) => {
+        const data = d.data() || {};
+        return {
+          id: d.id,
+          role: data.role === 'model' || data.role === 'assistant' ? 'model' : 'user',
+          text: String(data.text || data.content || ''),
+          model: String(data.model || ''),
+          createdAt: data.createdAt || data.timestamp || null
+        };
+      });
+      items.sort((a, b) => toEpochMs(a.createdAt) - toEpochMs(b.createdAt));
+      onMessages(items);
+    },
+    (error) => {
+      console.error('Chyba odběru mentorChat:', error);
+      if (typeof onError === 'function') onError(error);
+    }
+  );
+}
+
+export async function addMentorMessage(uid, projectId, message) {
+  const role = message?.role === 'model' || message?.role === 'assistant' ? 'model' : 'user';
+  const text = String(message?.text || '').trim().slice(0, 30000);
+  if (!text) throw new Error('Zpráva nemůže být prázdná.');
+
+  const payload = {
+    role,
+    text,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  };
+  if (message?.model) {
+    payload.model = String(message.model).slice(0, 100);
+  }
+
+  setSyncState('syncing');
+  try {
+    const ref = await addDoc(collection(db, 'users', uid, 'projects', projectId, 'mentorChat'), payload);
+    setSyncState('synced');
+    return ref.id;
+  } catch (error) {
+    setSyncState('error', 'CLOUD: WRITE ERR');
+    throw error;
+  }
+}
+
+export async function clearMentorChat(uid, projectId) {
+  setSyncState('syncing');
+  try {
+    await deleteCollectionDocs(collection(db, 'users', uid, 'projects', projectId, 'mentorChat'));
     setSyncState('synced');
   } catch (error) {
     setSyncState('error', 'CLOUD: DEL ERR');
@@ -643,8 +943,9 @@ export async function deleteAccountAndCloudData(password, onStage) {
     report('MAŽU ÚČET FIREBASE AUTH...');
     await deleteUser(user);
 
-    // 5. Purge local browser cache
+    // 5. Purge local browser cache + IndexedDB local files
     clearAllLocalSynthData();
+    await clearAllLocalFiles();
     setSyncState('local', 'ÚČET SMAZÁN');
   } catch (error) {
     setSyncState('error', 'CLOUD: DEL ERR');

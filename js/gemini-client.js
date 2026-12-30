@@ -172,3 +172,56 @@ export async function generateGeminiJson(options) {
     model
   };
 }
+
+/**
+ * Multi-turn chat generation for AI Mentor using GEMINI_MODELS fallback.
+ * @param {{ systemInstruction?: string, messages: Array<{ role: string, text: string }>, temperature?: number, apiKey?: string }} options
+ */
+export async function generateGeminiChat(options) {
+  const apiKey = (options?.apiKey || getStoredGeminiKey()).trim();
+  if (!apiKey) {
+    throw new Error('Chybí Gemini API klíč. Nastav jej v SYS // ACCOUNT.');
+  }
+
+  const rawMessages = Array.isArray(options?.messages) ? options.messages : [];
+  const contents = rawMessages
+    .filter((m) => typeof m?.text === 'string' && m.text.trim().length > 0)
+    .map((m) => ({
+      role: m.role === 'model' || m.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: m.text.trim() }]
+    }));
+
+  if (contents.length === 0) {
+    throw new Error('Zadej zprávu pro AI Mentora.');
+  }
+
+  const payload = {
+    contents,
+    generationConfig: {
+      temperature: typeof options?.temperature === 'number' ? options.temperature : 0.45
+    }
+  };
+
+  if (options?.systemInstruction) {
+    payload.systemInstruction = {
+      parts: [{ text: String(options.systemInstruction) }]
+    };
+  }
+
+  let lastError = null;
+  for (let i = 0; i < GEMINI_MODELS.length; i++) {
+    const modelName = GEMINI_MODELS[i];
+    try {
+      return await callModelEndpoint(modelName, apiKey, payload);
+    } catch (err) {
+      lastError = err;
+      const hasNext = i < GEMINI_MODELS.length - 1;
+      if (hasNext && isModelUnavailableError(err.status, err.message)) {
+        continue;
+      }
+      throw err;
+    }
+  }
+
+  throw lastError || new Error('Volání AI Mentora selhalo.');
+}

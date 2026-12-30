@@ -9,6 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&subset=latin-ext&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/markdown-it@14.1.0/dist/markdown-it.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
   <link rel="stylesheet" href="css/synth-os.css">
 </head>
 <body class="synth-workspace" data-active-nav="projects" data-auth-required="false" data-sync-status="syncing">
@@ -336,67 +338,294 @@
           </div>
         </section>
 
-        <!-- TAB 2: BLUEPRINTS (Phase 4 Placeholder) -->
-        <section id="tab-panel-blueprints" class="hidden synth-panel synth-crosshairs p-8 sm:p-10 text-center flex flex-col items-center gap-4" role="tabpanel">
+        <!-- TAB 2: BLUEPRINTS & SOUBORY (Hybridní úložiště) -->
+        <section id="tab-panel-blueprints" class="hidden synth-panel synth-crosshairs p-6 sm:p-7 flex flex-col gap-6" role="tabpanel" data-spotlight>
           <span class="synth-xhair synth-xhair--tl" aria-hidden="true"></span>
           <span class="synth-xhair synth-xhair--tr" aria-hidden="true"></span>
           <span class="synth-xhair synth-xhair--bl" aria-hidden="true"></span>
           <span class="synth-xhair synth-xhair--br" aria-hidden="true"></span>
 
-          <div class="w-12 h-12 rounded-xl bg-[#05070A] border border-[#1E242E] flex items-center justify-center text-[#00E5FF]">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polygon points="12 2 2 7 12 12 22 7 12 2" />
-              <polyline points="2 17 12 22 22 17" />
-              <polyline points="2 12 12 17 22 12" />
-            </svg>
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <div class="font-mono text-[11px] uppercase tracking-[0.16em] text-[#00E5FF] mb-1">
+                TAB_02 // HYBRID_BLUEPRINTS
+              </div>
+              <h2 class="text-2xl font-bold text-[#F3F4F6]">Blueprints &amp; Soubory</h2>
+              <p class="text-sm text-[#8B949E] mt-1 m-0">
+                Schémata a obrázky se komprimují pod 250 KB do Firestore; velké CAD / PDF soubory připoj přes cloudový odkaz nebo ulož lokálně do IndexedDB.
+              </p>
+            </div>
+            <span id="bp-counts-badge" class="synth-badge synth-badge--cyan self-start lg:self-auto tabular-nums">
+              0 SCHÉMAT // 0 CLOUD // 0 LOCAL
+            </span>
           </div>
-          <span class="synth-badge synth-badge--cyan">PHASE 4 // READY_SLOT</span>
-          <h2 class="text-2xl font-bold text-[#F3F4F6]">02 // Blueprints &amp; Soubory</h2>
-          <p class="text-sm text-[#8B949E] max-w-xl">
-            Hybridní úložiště pro schémata a soubory (automatická Canvas komprese do Firestore, externí odkazy na Google Drive / GitHub a lokální IndexedDB se štítkem LOCAL ONLY) bude aktivováno ve Fázi 4.
-          </p>
+
+          <!-- Action Switch Bar -->
+          <div class="rounded-lg bg-[#080B10] border border-[#1E242E] p-4 flex flex-wrap items-center gap-3">
+            <input type="file" id="bp-image-input" accept="image/*" class="hidden">
+            <button type="button" id="btn-bp-upload-image" class="synth-btn synth-btn--primary synth-btn--sm">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+              <span>Nahrát schéma (Cloud &lt;250 KB)</span>
+            </button>
+
+            <button type="button" id="btn-bp-add-link" class="synth-btn synth-btn--mint synth-btn--sm">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </svg>
+              <span>Přidat Drive / GitHub odkaz</span>
+            </button>
+
+            <input type="file" id="bp-local-file-input" class="hidden">
+            <button type="button" id="btn-bp-upload-local" class="synth-btn synth-btn--sm">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <span>Uložit velký soubor lokálně (IndexedDB)</span>
+            </button>
+          </div>
+
+          <!-- Cloud Schematics Gallery -->
+          <div class="flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <span class="synth-label !mb-0">Schémata &amp; Fotky (Synchronizováno ve Firestore)</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-[#00FFA3]">CLICK FOR LIGHTBOX</span>
+            </div>
+            <div id="bp-cloud-images-empty" class="rounded-lg bg-[#080B10] border border-dashed border-[#2A3444] p-7 text-center">
+              <p class="font-mono text-xs uppercase tracking-wider text-[#8B949E] m-0">
+                Zatím žádná schémata ani náčrty. Nahraj obrázek a automaticky se zkomprimuje pro synchronizaci.
+              </p>
+            </div>
+            <div id="bp-cloud-images-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+
+          <hr class="synth-divider">
+
+          <!-- External Cloud Links + IndexedDB LOCAL ONLY Files -->
+          <div class="flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <span class="synth-label !mb-0">Velké soubory, CAD modely &amp; Externí odkazy</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-[#F59E0B]">CLOUD LINKS + LOCAL ONLY</span>
+            </div>
+            <div id="bp-files-empty" class="rounded-lg bg-[#080B10] border border-dashed border-[#2A3444] p-7 text-center">
+              <p class="font-mono text-xs uppercase tracking-wider text-[#8B949E] m-0">
+                Zatím žádné připojené odkazy ani lokální CAD / PDF soubory.
+              </p>
+            </div>
+            <div id="bp-files-list" class="flex flex-col gap-2.5"></div>
+          </div>
         </section>
 
-        <!-- TAB 3: SKILL TREE (Phase 4 Placeholder) -->
-        <section id="tab-panel-skilltree" class="hidden synth-panel synth-crosshairs p-8 sm:p-10 text-center flex flex-col items-center gap-4" role="tabpanel">
+        <!-- TAB 3: SKILL TREE (Hybridní Mapa + Dashboard) -->
+        <section id="tab-panel-skilltree" class="hidden synth-panel synth-crosshairs p-6 sm:p-7 flex flex-col gap-6" role="tabpanel" data-spotlight="mint">
           <span class="synth-xhair synth-xhair--tl" aria-hidden="true"></span>
           <span class="synth-xhair synth-xhair--tr" aria-hidden="true"></span>
           <span class="synth-xhair synth-xhair--bl" aria-hidden="true"></span>
           <span class="synth-xhair synth-xhair--br" aria-hidden="true"></span>
 
-          <div class="w-12 h-12 rounded-xl bg-[#05070A] border border-[#1E242E] flex items-center justify-center text-[#00FFA3]">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="18" cy="5" r="3" />
-              <circle cx="6" cy="12" r="3" />
-              <circle cx="18" cy="19" r="3" />
-              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
-              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
-            </svg>
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <div class="font-mono text-[11px] uppercase tracking-[0.16em] text-[#00FFA3] mb-1">
+                TAB_03 // SKILL_TREE_MATRIX
+              </div>
+              <h2 class="text-2xl font-bold text-[#F3F4F6]">Skill Tree — Mapa &amp; Dashboard</h2>
+              <p class="text-sm text-[#8B949E] mt-1 m-0">
+                Kliknutím na uzel změníš stav zvládnutí a poznámky. Kliknutím na větev nebo jádro CORE filtruješ zobrazení.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button type="button" id="btn-skilltree-ai" class="synth-btn synth-btn--mint synth-btn--sm">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                </svg>
+                <span>Vygenerovat Skill Tree přes AI</span>
+              </button>
+              <button type="button" id="btn-skilltree-add-node" class="synth-btn synth-btn--primary synth-btn--sm">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                <span>Přidat dovednost</span>
+              </button>
+              <button type="button" id="btn-skilltree-add-branch" class="synth-btn synth-btn--sm">
+                <span>Přidat větev</span>
+              </button>
+            </div>
           </div>
-          <span class="synth-badge synth-badge--mint">PHASE 4 // READY_SLOT</span>
-          <h2 class="text-2xl font-bold text-[#F3F4F6]">03 // Skill Tree</h2>
-          <p class="text-sm text-[#8B949E] max-w-xl">
-            Hybridní uzlová mapa + dashboard dovedností s oborovými větvemi (Elektronika, CAD/Mechanika, Firmware), úrovněmi zvládnutí a AI generováním bude aktivována ve Fázi 4.
-          </p>
+
+          <!-- Mastery Telemetry Bar -->
+          <div class="rounded-lg bg-[#080B10] border border-[#1E242E] p-4 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider">
+              <span id="skilltree-mastery-counts" class="text-[#8B949E]">OVLÁDÁM 0 // UČÍM SE 0 // CELKEM 0</span>
+              <span id="skilltree-mastery-pct" class="text-[#00E5FF] font-bold tabular-nums">0%</span>
+            </div>
+            <div id="skilltree-mastery-bar" class="synth-led-bar" data-progress="0" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Celkové zvládnutí dovedností">
+              <div id="skilltree-mastery-fill" class="synth-led-fill" style="--progress: 0%;"></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-4 font-mono text-[10px] uppercase tracking-wider text-[#5A6472] pt-0.5">
+              <span>VELIKOST UZLU: CORE (VELKÝ) / IMPORTANT (STŘEDNÍ) / OPTIONAL (MALÝ)</span>
+            </div>
+          </div>
+
+          <!-- Empty State -->
+          <div id="skilltree-empty" class="rounded-lg bg-[#080B10] border border-dashed border-[#2A3444] p-10 text-center">
+            <p class="font-mono text-xs uppercase tracking-[0.14em] text-[#8B949E] m-0">
+              Skill Tree zatím nemá žádné dovednosti. Klikni na „Vygenerovat Skill Tree přes AI“ nebo přidej první dovednost ručně.
+            </p>
+          </div>
+
+          <!-- Interactive SVG Node Map -->
+          <div id="skilltree-svg-container" class="hidden synth-skill-map-box"></div>
+
+          <!-- Branch Dashboard Grid -->
+          <div id="skilltree-dashboard" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
 
-        <!-- TAB 4: DEVLOG & AI MENTOR (Phase 4 Placeholder) -->
-        <section id="tab-panel-devlog" class="hidden synth-panel synth-crosshairs p-8 sm:p-10 text-center flex flex-col items-center gap-4" role="tabpanel">
-          <span class="synth-xhair synth-xhair--tl" aria-hidden="true"></span>
-          <span class="synth-xhair synth-xhair--tr" aria-hidden="true"></span>
-          <span class="synth-xhair synth-xhair--bl" aria-hidden="true"></span>
-          <span class="synth-xhair synth-xhair--br" aria-hidden="true"></span>
+        <!-- TAB 4: DEVLOG & AI MENTOR (Asymetrický 65/35 Split View + Full Chat) -->
+        <section id="tab-panel-devlog" class="hidden flex flex-col gap-5" role="tabpanel">
 
-          <div class="w-12 h-12 rounded-xl bg-[#05070A] border border-[#1E242E] flex items-center justify-center text-[#00FFA3]">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-            </svg>
+          <!-- Top Utility Strip: README.md + Export Backup -->
+          <div class="synth-panel synth-crosshairs p-5 flex flex-wrap items-center justify-between gap-4" data-spotlight>
+            <span class="synth-xhair synth-xhair--tl" aria-hidden="true"></span>
+            <span class="synth-xhair synth-xhair--tr" aria-hidden="true"></span>
+            <span class="synth-xhair synth-xhair--bl" aria-hidden="true"></span>
+            <span class="synth-xhair synth-xhair--br" aria-hidden="true"></span>
+
+            <div>
+              <div class="font-mono text-[11px] uppercase tracking-[0.16em] text-[#00FFA3]">
+                TAB_04 // DEVLOG_AND_AI_MENTOR
+              </div>
+              <p class="text-xs text-[#8B949E] mt-1 m-0">
+                Chronologický deník vývoje a AI Mentor s živým kontextem celého projektu.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button type="button" id="btn-generate-readme" class="synth-btn synth-btn--mint synth-btn--sm">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="16" y1="13" x2="8" y2="13" />
+                  <line x1="16" y1="17" x2="8" y2="17" />
+                </svg>
+                <span>Vygenerovat README.md</span>
+              </button>
+
+              <button type="button" id="btn-export-json" class="synth-btn synth-btn--sm">
+                <span>Export .JSON</span>
+              </button>
+
+              <button type="button" id="btn-export-md" class="synth-btn synth-btn--sm">
+                <span>Export .MD</span>
+              </button>
+            </div>
           </div>
-          <span class="synth-badge synth-badge--mint">PHASE 4 // READY_SLOT</span>
-          <h2 class="text-2xl font-bold text-[#F3F4F6]">04 // Devlog &amp; AI Mentor</h2>
-          <p class="text-sm text-[#8B949E] max-w-xl">
-            Asymetrický Split View (65 % chronologický Devlog s DOMPurify Markdownem + 35 % kontextový AI Mentor s Full Chat módem, generováním README.md a exportem zálohy) bude aktivován ve Fázi 4.
-          </p>
+
+          <!-- Asymmetric 65% Devlog / 35% AI Mentor Split Container -->
+          <div id="devlog-split-view" class="synth-devlog-split">
+
+            <!-- Left Column (~65%): Chronological Devlog -->
+            <div class="synth-devlog-col synth-panel p-5 sm:p-6 flex flex-col gap-5" data-spotlight>
+              <div class="flex items-center justify-between gap-2 border-b border-[#1E242E] pb-3.5">
+                <div class="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#00E5FF]">
+                  DEVLOG // CHRONOLOGICAL_FEED
+                </div>
+                <span class="font-mono text-[10px] uppercase tracking-wider text-[#5A6472]">MARKDOWN SAFE</span>
+              </div>
+
+              <form id="devlog-add-form" class="flex flex-col gap-3 rounded-lg bg-[#080B10] border border-[#1E242E] p-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input type="text" id="devlog-input-title" maxlength="200" placeholder="Nadpis záznamu (např. Otestován PWM regulátor)..." class="synth-input !py-2 !text-sm sm:col-span-2" aria-label="Nadpis devlog záznamu">
+                  <select id="devlog-input-category" class="synth-select !py-2 font-mono text-xs" aria-label="Kategorie záznamu">
+                    <option value="update">LOG // Postup</option>
+                    <option value="milestone">MILESTONE // Milník</option>
+                    <option value="issue">DEBUG // Problém</option>
+                    <option value="decision">ARCH // Rozhodnutí</option>
+                  </select>
+                </div>
+
+                <textarea id="devlog-input-content" maxlength="30000" rows="3" placeholder="Zapiš postup, měření, poznámky nebo blok kódu (podporuje Markdown)..." class="synth-textarea !py-2.5 !text-sm custom-scrollbar resize-y"></textarea>
+
+                <div class="flex items-center justify-end gap-2.5">
+                  <button type="button" id="btn-devlog-cancel-edit" class="hidden synth-btn synth-btn--sm">
+                    Zrušit úpravu
+                  </button>
+                  <button type="submit" id="btn-devlog-submit" class="synth-btn synth-btn--primary synth-btn--sm">
+                    Přidat záznam
+                  </button>
+                </div>
+              </form>
+
+              <div id="devlog-empty-state" class="rounded-lg bg-[#080B10] border border-dashed border-[#2A3444] p-8 text-center">
+                <p class="font-mono text-xs uppercase tracking-wider text-[#8B949E] m-0">
+                  Zatím žádné devlog záznamy. Zapiš svůj první krok vývoje výše.
+                </p>
+              </div>
+
+              <div id="devlog-entries-list" class="flex flex-col gap-3"></div>
+            </div>
+
+            <!-- Right Column (~35%): Contextual AI Mentor with Full Chat Log Toggle -->
+            <aside class="synth-mentor-col synth-panel p-5 flex flex-col gap-4" data-spotlight="mint" aria-label="AI Mentor">
+              <div class="flex items-center justify-between gap-2 border-b border-[#1E242E] pb-3.5 shrink-0">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#00FFA3]">
+                    <span class="synth-led-dot synth-led-dot--mint"></span>
+                    <span>AI MENTOR</span>
+                  </div>
+                  <div class="font-mono text-[10px] uppercase tracking-wider text-[#5A6472] mt-0.5 truncate">
+                    CONTEXT: ROADMAP + BOM + SKILLS + LOGS
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" id="btn-mentor-fullchat" class="synth-btn synth-btn--sm" aria-pressed="false" title="Přepnout celoobrazovkový Full Chat Log">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="15 3 21 3 21 9" />
+                      <polyline points="9 21 3 21 3 15" />
+                      <line x1="21" y1="3" x2="14" y2="10" />
+                      <line x1="3" y1="21" x2="10" y2="14" />
+                    </svg>
+                    <span>Full Chat Log</span>
+                  </button>
+
+                  <button type="button" id="btn-mentor-clear" class="synth-icon-btn synth-icon-btn--danger" title="Vymazat historii chatu" aria-label="Vymazat historii AI Mentora">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="3 6 5 6 21 6" />
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div id="mentor-empty-state" class="rounded-lg bg-[#080B10] border border-dashed border-[#2A3444] p-6 text-center my-auto">
+                <p class="font-mono text-xs uppercase tracking-wider text-[#8B949E] m-0">
+                  Zeptej se AI Mentora na zapojení, kontrolu BOMu, výběr součástek nebo další krok v projektu.
+                </p>
+              </div>
+
+              <div id="mentor-messages-list" class="synth-mentor-messages custom-scrollbar"></div>
+
+              <form id="mentor-chat-form" class="flex gap-2 pt-3 border-t border-[#1E242E] shrink-0">
+                <textarea id="mentor-input" rows="2" maxlength="10000" placeholder="Zeptej se Mentora (Enter odešle, Shift+Enter nový řádek)..." class="synth-textarea !py-2 !px-3 !text-sm resize-none flex-1 custom-scrollbar"></textarea>
+                <button type="submit" id="btn-mentor-send" class="synth-btn synth-btn--mint self-end shrink-0" aria-label="Odeslat zprávu Mentorovi">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="22" y1="2" x2="11" y2="13" />
+                    <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                  </svg>
+                  <span>Odeslat</span>
+                </button>
+              </form>
+            </aside>
+
+          </div>
         </section>
 
       </div>
@@ -521,6 +750,218 @@
     </div>
   </div>
 
+  <!-- Blueprint External Link Modal -->
+  <div id="bp-link-modal" class="fixed inset-0 bg-[#05070A]/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="bp-link-modal-title">
+    <div class="synth-glass synth-crosshairs w-full max-w-lg p-6 sm:p-7 bg-[#0D1015]/95 shadow-[0_24px_64px_rgba(0,0,0,0.85)]">
+      <span class="synth-xhair synth-xhair--tl" aria-hidden="true"></span>
+      <span class="synth-xhair synth-xhair--tr" aria-hidden="true"></span>
+      <span class="synth-xhair synth-xhair--bl" aria-hidden="true"></span>
+      <span class="synth-xhair synth-xhair--br" aria-hidden="true"></span>
+
+      <div class="flex items-center justify-between border-b border-[#1E242E] pb-4 mb-5">
+        <div>
+          <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#00FFA3]">BLUEPRINT // EXTERNAL_LINK</div>
+          <h2 id="bp-link-modal-title" class="text-xl font-bold text-[#F3F4F6] mt-0.5">Připojit externí cloudový soubor</h2>
+        </div>
+        <button type="button" id="btn-close-bp-link" class="text-[#8B949E] hover:text-[#F3F4F6] p-1.5 rounded-lg hover:bg-white/5 transition-colors" aria-label="Zavřít okno">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="bp-link-form" class="flex flex-col gap-4">
+        <div>
+          <label for="bp-link-name" class="synth-label">Název souboru / modelu</label>
+          <input type="text" id="bp-link-name" maxlength="200" required placeholder="Např. Kryt krabičky v2 (STEP / Fusion)" class="synth-input">
+        </div>
+        <div>
+          <label for="bp-link-url" class="synth-label">URL odkazu (Google Drive / OneDrive / GitHub)</label>
+          <input type="url" id="bp-link-url" maxlength="2048" required placeholder="https://drive.google.com/file/..." class="synth-input synth-input--mono">
+        </div>
+        <div>
+          <label for="bp-link-desc" class="synth-label">Poznámka (volitelné)</label>
+          <input type="text" id="bp-link-desc" maxlength="500" placeholder="Např. Verze pro tisk s 0.4mm tryskou" class="synth-input">
+        </div>
+
+        <div id="bp-link-error" class="hidden rounded-lg bg-[#EF4444]/10 border border-[#EF4444]/35 px-3.5 py-2.5 font-mono text-xs text-[#FCA5A5]" role="alert"></div>
+
+        <div class="flex justify-end gap-3 pt-3 border-t border-[#1E242E]">
+          <button type="button" id="btn-cancel-bp-link" class="synth-btn">Zrušit</button>
+          <button type="submit" id="btn-submit-bp-link" class="synth-btn synth-btn--mint">Uložit odkaz</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Blueprint Image Lightbox Modal -->
+  <div id="bp-lightbox-modal" class="fixed inset-0 bg-[#05070A]/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="bp-lightbox-title">
+    <div class="synth-glass w-full max-w-4xl p-5 sm:p-6 bg-[#0D1015]/95 shadow-[0_24px_80px_rgba(0,0,0,0.9)] max-h-[92vh] flex flex-col gap-4">
+      <div class="flex items-center justify-between gap-3 border-b border-[#1E242E] pb-3 shrink-0">
+        <div class="min-w-0">
+          <div id="bp-lightbox-meta" class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#00E5FF]">CLOUD: FIRESTORE</div>
+          <h2 id="bp-lightbox-title" class="text-lg font-bold text-[#F3F4F6] truncate mt-0.5">Schéma</h2>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="btn-bp-lightbox-download" class="synth-btn synth-btn--sm">Stáhnout</button>
+          <button type="button" id="btn-close-bp-lightbox" class="text-[#8B949E] hover:text-[#F3F4F6] p-1.5 rounded-lg hover:bg-white/5 transition-colors" aria-label="Zavřít náhled">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex-1 min-h-0 flex items-center justify-center overflow-auto bg-[#05070A] rounded-lg border border-[#1E242E] p-2">
+        <img id="bp-lightbox-img" alt="Zvětšené schéma" class="max-w-full max-h-[68vh] object-contain rounded">
+      </div>
+
+      <p id="bp-lightbox-desc" class="hidden text-sm text-[#8B949E] m-0 shrink-0"></p>
+    </div>
+  </div>
+
+  <!-- Skill Tree Node Detail / Edit Modal -->
+  <div id="skill-node-modal" class="fixed inset-0 bg-[#05070A]/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="skill-modal-title">
+    <div class="synth-glass synth-crosshairs w-full max-w-lg p-6 sm:p-7 bg-[#0D1015]/95 shadow-[0_24px_64px_rgba(0,0,0,0.85)]">
+      <span class="synth-xhair synth-xhair--tl" aria-hidden="true"></span>
+      <span class="synth-xhair synth-xhair--tr" aria-hidden="true"></span>
+      <span class="synth-xhair synth-xhair--bl" aria-hidden="true"></span>
+      <span class="synth-xhair synth-xhair--br" aria-hidden="true"></span>
+
+      <div class="flex items-center justify-between border-b border-[#1E242E] pb-4 mb-5">
+        <div>
+          <div id="skill-modal-code" class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#00FFA3]">SKILL // NODE_DETAIL</div>
+          <h2 id="skill-modal-title" class="text-xl font-bold text-[#F3F4F6] mt-0.5">Detail dovednosti</h2>
+        </div>
+        <button type="button" id="btn-close-skill-modal" class="text-[#8B949E] hover:text-[#F3F4F6] p-1.5 rounded-lg hover:bg-white/5 transition-colors" aria-label="Zavřít okno">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="skill-node-form" class="flex flex-col gap-4">
+        <div>
+          <label for="skill-input-title" class="synth-label">Název dovednosti</label>
+          <input type="text" id="skill-input-title" maxlength="120" required placeholder="Např. PWM řízení MOSFETu" class="synth-input">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="skill-input-branch" class="synth-label">Oborová větev</label>
+            <select id="skill-input-branch" class="synth-select font-mono text-xs"></select>
+          </div>
+          <div>
+            <label for="skill-input-importance" class="synth-label">Důležitost uzlu</label>
+            <select id="skill-input-importance" class="synth-select font-mono text-xs">
+              <option value="core">CORE (Klíčová / Velký uzel)</option>
+              <option value="important">IMPORTANT (Důležitá / Střední)</option>
+              <option value="optional">OPTIONAL (Doplňková / Malý)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <span class="synth-label">Stav zvládnutí</span>
+          <div class="synth-filter-group w-full grid grid-cols-3">
+            <button type="button" class="synth-filter-btn js-skill-status-btn is-active" data-status="none" aria-pressed="true">Neumím</button>
+            <button type="button" class="synth-filter-btn js-skill-status-btn" data-status="learning" aria-pressed="false">Učím se</button>
+            <button type="button" class="synth-filter-btn js-skill-status-btn" data-status="mastered" aria-pressed="false">Ovládám</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="skill-input-notes" class="synth-label">Poznámky &amp; zdroje</label>
+          <textarea id="skill-input-notes" maxlength="2000" rows="3" placeholder="Co nastudovat, odkazy na datasheety, poznatky..." class="synth-textarea custom-scrollbar resize-none"></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#1E242E]">
+          <button type="button" id="btn-skill-delete" class="hidden synth-btn synth-btn--danger synth-btn--sm">Smazat uzel</button>
+          <div class="flex items-center gap-2.5 ml-auto">
+            <button type="button" id="btn-cancel-skill-modal" class="synth-btn">Zrušit</button>
+            <button type="submit" id="btn-skill-submit" class="synth-btn synth-btn--mint">Uložit dovednost</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Skill Tree Add Branch Modal -->
+  <div id="skill-branch-modal" class="fixed inset-0 bg-[#05070A]/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="branch-modal-title">
+    <div class="synth-glass synth-crosshairs w-full max-w-md p-6 bg-[#0D1015]/95 shadow-[0_24px_64px_rgba(0,0,0,0.85)]">
+      <span class="synth-xhair synth-xhair--tl" aria-hidden="true"></span>
+      <span class="synth-xhair synth-xhair--tr" aria-hidden="true"></span>
+      <span class="synth-xhair synth-xhair--bl" aria-hidden="true"></span>
+      <span class="synth-xhair synth-xhair--br" aria-hidden="true"></span>
+
+      <div class="flex items-center justify-between border-b border-[#1E242E] pb-4 mb-5">
+        <div>
+          <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#00E5FF]">SKILL // NEW_BRANCH</div>
+          <h2 id="branch-modal-title" class="text-lg font-bold text-[#F3F4F6] mt-0.5">Nová oborová větev</h2>
+        </div>
+        <button type="button" id="btn-close-branch-modal" class="text-[#8B949E] hover:text-[#F3F4F6] p-1.5 rounded-lg hover:bg-white/5 transition-colors" aria-label="Zavřít okno">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="skill-branch-form" class="flex flex-col gap-4">
+        <div>
+          <label for="skill-branch-name" class="synth-label">Název větve</label>
+          <input type="text" id="skill-branch-name" maxlength="60" required placeholder="Např. Akustika / PCB Design" class="synth-input">
+        </div>
+        <div>
+          <label for="skill-branch-color" class="synth-label">Barva větve</label>
+          <select id="skill-branch-color" class="synth-select font-mono text-xs"></select>
+        </div>
+        <div class="flex justify-end gap-2.5 pt-3 border-t border-[#1E242E]">
+          <button type="button" id="btn-cancel-branch-modal" class="synth-btn">Zrušit</button>
+          <button type="submit" class="synth-btn synth-btn--primary">Přidat větev</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- AI README.md Preview Modal -->
+  <div id="readme-preview-modal" class="fixed inset-0 bg-[#05070A]/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="readme-modal-title">
+    <div class="synth-glass synth-crosshairs w-full max-w-4xl p-6 bg-[#0D1015]/95 shadow-[0_24px_80px_rgba(0,0,0,0.9)] max-h-[90vh] flex flex-col gap-4">
+      <span class="synth-xhair synth-xhair--tl" aria-hidden="true"></span>
+      <span class="synth-xhair synth-xhair--tr" aria-hidden="true"></span>
+      <span class="synth-xhair synth-xhair--bl" aria-hidden="true"></span>
+      <span class="synth-xhair synth-xhair--br" aria-hidden="true"></span>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E242E] pb-4 shrink-0">
+        <div>
+          <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#00FFA3]">AI // DOC_GENERATOR</div>
+          <h2 id="readme-modal-title" class="text-xl font-bold text-[#F3F4F6] mt-0.5">Vygenerované README.md</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="synth-filter-group">
+            <button type="button" id="btn-readme-tab-preview" class="synth-filter-btn is-active">Náhled</button>
+            <button type="button" id="btn-readme-tab-raw" class="synth-filter-btn">Markdown</button>
+          </div>
+          <button type="button" id="btn-readme-copy" class="synth-btn synth-btn--sm">Kopírovat</button>
+          <button type="button" id="btn-readme-download" class="synth-btn synth-btn--mint synth-btn--sm">Stáhnout README.md</button>
+          <button type="button" id="btn-close-readme-modal" class="text-[#8B949E] hover:text-[#F3F4F6] p-1.5 rounded-lg hover:bg-white/5 transition-colors" aria-label="Zavřít okno">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="readme-rendered-view" class="synth-prose flex-1 min-h-0 overflow-y-auto custom-scrollbar bg-[#080B10] border border-[#1E242E] rounded-lg p-5"></div>
+      <pre id="readme-raw-view" class="hidden synth-code-block flex-1 min-h-0 overflow-auto custom-scrollbar m-0 whitespace-pre-wrap text-xs text-[#D8DEE9]"></pre>
+    </div>
+  </div>
+
   <script type="module" src="js/shell.js"></script>
   <script type="module">
     import {
@@ -533,6 +974,9 @@
     import { compressImageFile } from './js/image-utils.js';
     import { initProjectRoadmap } from './js/project-roadmap.js';
     import { initProjectBom } from './js/project-bom.js';
+    import { initProjectBlueprints } from './js/project-blueprints.js';
+    import { initProjectSkillTree } from './js/project-skilltree.js';
+    import { initProjectDevlogAndMentor } from './js/project-devlog.js';
 
     const params = new URLSearchParams(window.location.search);
     const projectId = (params.get('id') || '').trim();
@@ -606,6 +1050,23 @@
       saveProject: saveProjectPatch
     });
 
+    const blueprints = initProjectBlueprints({
+      getUid: () => currentUser?.uid || null,
+      getProjectId: () => projectId
+    });
+
+    const skillTree = initProjectSkillTree({
+      getProject: () => currentProject,
+      saveProject: saveProjectPatch
+    });
+
+    const devlogMentor = initProjectDevlogAndMentor({
+      getUid: () => currentUser?.uid || null,
+      getProjectId: () => projectId,
+      getProject: () => currentProject,
+      getBlueprintsSnapshot: () => blueprints.getSnapshot()
+    });
+
     function renderProject(project) {
       currentProject = project;
       document.title = `${project.name} | SYNTH OS`;
@@ -627,6 +1088,7 @@
 
       roadmap.render(project);
       bom.render(project);
+      skillTree.render(project);
     }
 
     /* Overview inputs & cover actions */
@@ -741,6 +1203,9 @@
             window.SynthShell?.showToast('Nepodařilo se načíst detail projektu.', 'danger', 4500);
           }
         );
+
+        blueprints.start(user.uid, projectId);
+        devlogMentor.start(user.uid, projectId);
       });
     }
   </script>

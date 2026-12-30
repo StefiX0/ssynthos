@@ -1859,6 +1859,177 @@ pre code.hljs {
   box-shadow: 0 0 12px rgba(239, 68, 68, 0.28);
 }
 
+/* ==========================================================================
+   11. PHASE 4: BLUEPRINTS, SKILL TREE & ASYMMETRIC DEVLOG / MENTOR SPLIT VIEW
+   ========================================================================== */
+
+/* Blueprints Image Cards */
+.synth-bp-card {
+  background-color: #090C11;
+  border: 1px solid var(--border-subtle);
+  border-top-color: var(--border-top-glint);
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s var(--ease-tactile), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.synth-bp-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(0, 229, 255, 0.35);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+.synth-bp-thumb {
+  position: relative;
+  width: 100%;
+  height: 168px;
+  padding: 0;
+  border: 0;
+  background-color: var(--bg-recessed);
+  overflow: hidden;
+  cursor: pointer;
+  display: block;
+}
+
+.synth-bp-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s var(--ease-tactile);
+}
+
+.synth-bp-card:hover .synth-bp-thumb img {
+  transform: scale(1.04);
+}
+
+.synth-bp-zoom {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background-color: rgba(6, 7, 10, 0.82);
+  border: 1px solid var(--border-control);
+  color: var(--accent-cyan);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.85;
+  transition: opacity 0.18s ease, box-shadow 0.18s ease;
+}
+
+.synth-bp-card:hover .synth-bp-zoom {
+  opacity: 1;
+  box-shadow: 0 0 12px var(--accent-cyan-glow);
+}
+
+.synth-bp-file-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  background-color: #090C11;
+  border: 1px solid var(--border-subtle);
+  transition: border-color 0.18s ease;
+}
+
+.synth-bp-file-row:hover {
+  border-color: var(--border-control);
+}
+
+/* Skill Tree Interactive SVG Nodes */
+.synth-skill-map-box {
+  background-color: #07090D;
+  background-image: radial-gradient(rgba(139, 148, 158, 0.14) 1px, transparent 1px);
+  background-size: 20px 20px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-panel);
+  padding: 10px;
+  overflow: hidden;
+}
+
+.synth-skill-node-group {
+  cursor: pointer;
+  outline: none;
+}
+
+.synth-skill-circle {
+  transition: stroke-width 0.18s ease, filter 0.18s ease;
+}
+
+.synth-skill-node-group:hover .synth-skill-circle,
+.synth-skill-node-group:focus-visible .synth-skill-circle {
+  filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.55));
+}
+
+/* Devlog & AI Mentor Asymmetric Split View (~65% Devlog / ~35% Mentor) */
+.synth-devlog-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(320px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 1060px) {
+  .synth-devlog-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+.synth-devlog-split.is-full-chat {
+  grid-template-columns: 1fr;
+}
+
+.synth-devlog-split.is-full-chat .synth-devlog-col {
+  display: none;
+}
+
+.synth-devlog-split.is-full-chat .synth-mentor-col {
+  min-height: 74vh;
+}
+
+.synth-mentor-col {
+  display: flex;
+  flex-direction: column;
+  height: 680px;
+  max-height: 78vh;
+}
+
+.synth-mentor-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 4px;
+}
+
+.synth-chat-msg {
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-subtle);
+}
+
+.synth-chat-msg--user {
+  background-color: #0B121B;
+  border-color: rgba(0, 229, 255, 0.24);
+  margin-left: 16px;
+}
+
+.synth-chat-msg--mentor {
+  background-color: #090D12;
+  border-color: rgba(0, 255, 163, 0.22);
+  margin-right: 8px;
+}
+
 /* Reduced Motion Respect */
 @media (prefers-reduced-motion: reduce) {
   *,
