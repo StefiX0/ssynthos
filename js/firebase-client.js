@@ -296,6 +296,69 @@ export function watchAuth(callback, options = {}) {
    PROJECTS CRUD (users/{uid}/projects/{projectId})
    ========================================================================== */
 
+export function isSafeHttpUrl(raw) {
+  if (typeof raw !== 'string') return false;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 2048) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+export function normalizeCheckpoints(rawList) {
+  if (!Array.isArray(rawList)) return [];
+  const clean = [];
+  for (let i = 0; i < rawList.length && clean.length < 200; i++) {
+    const item = rawList[i];
+    const title = String(item?.title || '').trim().slice(0, 220);
+    if (!title) continue;
+    clean.push({
+      id: String(item?.id || `cp_${Date.now()}_${i}`).slice(0, 64),
+      title,
+      done: Boolean(item?.done),
+      note: String(item?.note || '').trim().slice(0, 500)
+    });
+  }
+  return clean;
+}
+
+export function computeCheckpointsProgress(checkpoints) {
+  if (!Array.isArray(checkpoints) || checkpoints.length === 0) return 0;
+  const doneCount = checkpoints.filter((c) => Boolean(c?.done)).length;
+  return Math.round((doneCount / checkpoints.length) * 100);
+}
+
+export function normalizeBomItems(rawList) {
+  if (!Array.isArray(rawList)) return [];
+  const clean = [];
+  for (let i = 0; i < rawList.length && clean.length < 500; i++) {
+    const item = rawList[i];
+    const name = String(item?.name || '').trim().slice(0, 140);
+    if (!name) continue;
+    const spec = String(item?.spec || '').trim().slice(0, 60);
+    const qtyNum = Number(item?.qty);
+    const qty = Number.isFinite(qtyNum) && qtyNum >= 1 ? Math.min(99999, Math.round(qtyNum)) : 1;
+    const priceNum = Number(item?.unitPrice);
+    const unitPrice = Number.isFinite(priceNum) && priceNum >= 0 ? Math.min(100000000, Math.round(priceNum * 100) / 100) : 0;
+    const rawUrl = typeof item?.url === 'string' ? item.url.trim() : '';
+    const url = isSafeHttpUrl(rawUrl) ? rawUrl : '';
+
+    clean.push({
+      id: String(item?.id || `bom_${Date.now()}_${i}`).slice(0, 64),
+      owned: Boolean(item?.owned),
+      name,
+      spec,
+      qty,
+      unitPrice,
+      url
+    });
+  }
+  return clean;
+}
+
 export function subscribeProjects(uid, onProjects, onError) {
   setSyncState('syncing');
   const colRef = collection(db, 'users', uid, 'projects');
@@ -314,6 +377,28 @@ export function subscribeProjects(uid, onProjects, onError) {
     },
     (error) => {
       console.error('Chyba Firestore odběru projektů:', error);
+      setSyncState('error', 'CLOUD: SYNC ERR');
+      if (typeof onError === 'function') onError(error);
+    }
+  );
+}
+
+export function subscribeProject(uid, projectId, onProject, onMissing, onError) {
+  setSyncState('syncing');
+  const docRef = doc(db, 'users', uid, 'projects', projectId);
+
+  return onSnapshot(
+    docRef,
+    (snap) => {
+      setSyncState('synced');
+      if (!snap.exists()) {
+        if (typeof onMissing === 'function') onMissing();
+        return;
+      }
+      onProject(normalizeProjectDoc(snap));
+    },
+    (error) => {
+      console.error('Chyba Firestore odběru detailu projektu:', error);
       setSyncState('error', 'CLOUD: SYNC ERR');
       if (typeof onError === 'function') onError(error);
     }
@@ -340,8 +425,8 @@ export async function createProject(uid, data) {
       tags,
       coverImage,
       progress,
-      checkpoints: Array.isArray(data?.checkpoints) ? data.checkpoints : [],
-      bom: Array.isArray(data?.bom) ? data.bom : [],
+      checkpoints: normalizeCheckpoints(data?.checkpoints),
+      bom: normalizeBomItems(data?.bom),
       skillTree:
         data?.skillTree && typeof data.skillTree === 'object'
           ? data.skillTree
@@ -375,6 +460,16 @@ export async function updateProject(uid, projectId, patch) {
   }
   if (patch.coverImage !== undefined) {
     cleanPatch.coverImage = validateCoverImage(patch.coverImage);
+  }
+  if (patch.checkpoints !== undefined) {
+    const cleanCps = normalizeCheckpoints(patch.checkpoints);
+    cleanPatch.checkpoints = cleanCps;
+    if (patch.progress === undefined) {
+      cleanPatch.progress = computeCheckpointsProgress(cleanCps);
+    }
+  }
+  if (patch.bom !== undefined) {
+    cleanPatch.bom = normalizeBomItems(patch.bom);
   }
   if (patch.progress !== undefined) {
     const p = Number(patch.progress);

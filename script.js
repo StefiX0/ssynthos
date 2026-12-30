@@ -4,6 +4,7 @@
 
 const CONFIG = {
     MODEL_NAME: 'gemini-2.5-flash',
+    MODELS: ['gemini-2.5-flash', 'gemini-3-flash-preview'],
     apiBaseUrl: 'https://generativelanguage.googleapis.com/v1beta/models/'
 };
 
@@ -268,23 +269,42 @@ async function handleArduinoMode(apiKey) {
 // =================================================================
 
 async function sendToGemini(apiKey, systemPrompt, userParts) {
-    const url = `${CONFIG.apiBaseUrl}${CONFIG.MODEL_NAME}:generateContent?key=${apiKey}`;
+    const models = Array.isArray(CONFIG.MODELS) && CONFIG.MODELS.length > 0
+        ? CONFIG.MODELS
+        : [CONFIG.MODEL_NAME];
 
     const contents = [{
         role: 'user',
         parts: [{ text: systemPrompt }, ...userParts]
     }];
 
-    const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: contents })
-    });
+    let lastError = null;
+    for (let i = 0; i < models.length; i++) {
+        const modelName = models[i];
+        const url = `${CONFIG.apiBaseUrl}${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-    const data = await response.json();
-    if (data.error) throw new Error(data.error.message);
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: contents })
+        });
 
-    return data.candidates[0].content.parts[0].text;
+        const data = await response.json();
+        if (!response.ok || data.error) {
+            const msg = data?.error?.message || `HTTP ${response.status}`;
+            const lower = msg.toLowerCase();
+            const isMissingModel = response.status === 404 || lower.includes('not found') || lower.includes('deprecated');
+            lastError = new Error(msg);
+            if (i < models.length - 1 && isMissingModel) {
+                continue;
+            }
+            throw lastError;
+        }
+
+        return data.candidates[0].content.parts[0].text;
+    }
+
+    throw lastError || new Error('Volání Gemini API selhalo.');
 }
 
 async function processSimpleRequest(apiKey, sysPrompt, userParts, btn, resultEl) {
