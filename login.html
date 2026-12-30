@@ -93,9 +93,12 @@
       </form>
     </section>
 
-    <div class="mt-6 text-center font-mono text-[10px] uppercase tracking-[0.16em] text-[#5A6472]">
-      SYNTH_OS v2.0 // FIREBASE CLOUD IDENTITY
-    </div>
+    <footer class="mt-6 flex flex-col items-center gap-2 text-center font-mono text-[10px] uppercase tracking-[0.16em] text-[#5A6472]">
+      <div>SYNTH_OS v2.0 // FIREBASE CLOUD IDENTITY</div>
+      <a href="legal.html" class="text-[#8B949E] hover:text-[#00E5FF] transition-colors no-underline">
+        Ochrana soukromí &amp; Podmínky použití
+      </a>
+    </footer>
 
   </main>
 
@@ -117,65 +120,42 @@
   <script type="module" src="js/space-parallax.js"></script>
   <script type="module" src="js/shell.js"></script>
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+    import { signInUser, registerNewUser } from './js/firebase-client.js';
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyDknPhhEs5zKT4gNQsLpRnK24Twgj_ZHQ4",
-      authDomain: "stepasynthx.firebaseapp.com",
-      projectId: "stepasynthx",
-      storageBucket: "stepasynthx.firebasestorage.app",
-      messagingSenderId: "339372657",
-      appId: "1:339372657:web:0d183c351d7aad2ed849d0",
-      measurementId: "G-PD5NCZG9YH"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-
-    window.loginUser = () => {
-      const email = document.getElementById('login-email').value;
+    window.loginUser = async () => {
+      const email = document.getElementById('login-email').value.trim();
       const password = document.getElementById('login-password').value;
       const errorDiv = document.getElementById('error-msg');
       errorDiv.classList.add('hidden');
 
-      signInWithEmailAndPassword(auth, email, password)
-        .then((userCredential) => {
-          const username = email.split('@')[0];
-          // Pokud uživatel nemá nastavené vlastní jméno, dáme mu defaultní z emailu
-          if (!localStorage.getItem('SYNTH_USERNAME')) {
-            localStorage.setItem('SYNTH_USERNAME', username);
-          }
-          window.location.href = 'index.html';
-        })
-        .catch((error) => {
-          errorDiv.innerText = "Chyba: Špatný e-mail nebo heslo.";
-          errorDiv.classList.remove('hidden');
-        });
+      try {
+        await signInUser(email, password);
+        window.location.href = 'index.html';
+      } catch {
+        errorDiv.textContent = 'Chyba: Špatný e-mail nebo heslo.';
+        errorDiv.classList.remove('hidden');
+      }
     };
 
-    window.registerUser = () => {
-      const email = document.getElementById('login-email').value;
+    window.registerUser = async () => {
+      const email = document.getElementById('login-email').value.trim();
       const password = document.getElementById('login-password').value;
       const errorDiv = document.getElementById('error-msg');
       errorDiv.classList.add('hidden');
 
       if (password.length < 6) {
-        errorDiv.innerText = "Heslo musí mít aspoň 6 znaků!";
+        errorDiv.textContent = 'Heslo musí mít aspoň 6 znaků!';
         errorDiv.classList.remove('hidden');
         return;
       }
 
-      createUserWithEmailAndPassword(auth, email, password)
-        .then((userCredential) => {
-          const username = email.split('@')[0];
-          localStorage.setItem('SYNTH_USERNAME', username);
-          window.location.href = 'index.html';
-        })
-        .catch((error) => {
-          errorDiv.innerText = "Chyba při registraci. Účet už možná existuje.";
-          errorDiv.classList.remove('hidden');
-        });
+      try {
+        await registerNewUser(email, password);
+        window.location.href = 'index.html';
+      } catch {
+        errorDiv.textContent = 'Chyba při registraci. Účet už možná existuje.';
+        errorDiv.classList.remove('hidden');
+      }
     };
   </script>
 </body>

@@ -78,18 +78,23 @@ Horní přehledový panel (název, změna fotky, editovatelný kontext projektu,
 
 ---
 
-## 5. Datový model (Firestore), Bezpečnost a Cloudflare Function
+## 5. Datový model (Firestore), Bezpečnost, Právní požadavky a Cloudflare Function
 - **Firestore struktura:**
   - `users/{uid}` (`username`, `apiKey`, `updatedAt`)
   - `users/{uid}/projects/{projectId}` (`name`, `description`, `tags`, `coverImage`, `progress`, `checkpoints[]`, `bom[]`, `skillTree{branches, nodes}`, `createdAt`, `updatedAt`)
   - Subkolekce pod projektem (kvůli 1 MB limitu dokumentu): `blueprints/{itemId}`, `devlogs/{logId}`, `mentorChat/{msgId}`.
-- **Bezpečnost (`firestore.rules`):** Připravit produkční pravidlo `allow read, write: if request.auth != null && request.auth.uid == userId;` pro cestu `/users/{userId}/{document=**}`.
-- **Cloudflare Pages Function (`/functions/api/scrape.js`):** POST endpoint přijímající `{ "url": "..." }`, stáhne HTML na serveru, odstraní skripty/styly a vrátí čistý text (~8 000 znaků + `<title>`) pro zpracování v Gemini API.
+- **Bezpečnost Firestore (`firestore.rules`):** Produkční pravidlo `allow read, write: if request.auth != null && request.auth.uid == userId;` pro cestu `/users/{userId}/{document=**}` se striktním zákazem přístupu mimo vlastní data uživatele.
+- **XSS ochrana (všechny fáze):** Veškerá uživatelská data (názvy projektů, popisy, štítky, položky kusovníku, devlog i AI výstupy) musí být vykreslována bezpečně přes `textContent` / DOM API — zákaz vkládání neověřeného vstupu do surového `innerHTML`. Pro renderování Markdownu ve Fázi 3–4 použít sanitizaci přes **DOMPurify**.
+- **GDPR & Právní požadavky (`account.html`, `legal.html`):**
+  - V `account.html` funkce **Smazat účet a cloudová data** (s vlastním SYNTH OS potvrzovacím dialogem a re-autentizací), která smaže dokument uživatele včetně všech projektů a podkolekcí ve Firestore a následně odstraní účet ve Firebase Auth.
+  - Stránka `legal.html` v designu SYNTH OS obsahující Zásady ochrany osobních údajů (přehled ukládaných dat ve Firebase Auth/Firestore, nulové reklamní či analytické trackery/cookies, žádné předávání dat třetím stranám) a Podmínky použití & Vyloučení odpovědnosti (SYNTH OS je podpůrný nástroj; AI výstupy mohou obsahovat chyby; za bezpečnost reálného zapojení a správu vlastního Gemini API klíče odpovídá uživatel). Diskrétní odkaz na `legal.html` v `account.html`, `login.html` a spodní telemetrické liště.
+- **Bezpečnostní hlavičky (`_headers`, Fáze 3):** Cloudflare Pages soubor `_headers` v kořeni repozitáře s hlavičkami `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`.
+- **Cloudflare Pages Function (`/functions/api/scrape.js`, Fáze 3):** POST endpoint přijímající `{ "url": "..." }`, povoluje výhradně veřejné `https://` adresy se zablokováním lokálních/privátních IP rozsahů (SSRF ochrana) a 5s timeoutem; stáhne HTML na serveru, odstraní skripty/styly a vrátí čistý text (~8 000 znaků + `<title>`) pro zpracování v Gemini API.
 
 ---
 
 ## 6. Fázování implementace (postupuj striktně po fázích)
-- **Fáze 1 — Design Systém & Shell:** `css/synth-os.css`, sdílený `js/shell.js` (levý dock + spodní telemetrická lišta), rebrand textů na SYNTH OS, nová `index.html` s Deep Space paralaxou a `tools.html` se stacked kartami.
-- **Fáze 2 — Firestore & Project Hub:** Centrální `js/firebase-client.js`, migrace projektů z `localStorage` do Firestore, projektové karty s LED light-bleed barem, selektivním glass vrchem, vysouvacími tagy a CRUD operacemi.
-- **Fáze 3 — Detail, Roadmap & BOM:** `project-detail.html`, AI návrh checkpointů s uživatelským výběrem, automatický přepočet %, BOM tabulka + `/functions/api/scrape.js` + AI extrakce ceny.
-- **Fáze 4 — Blueprints, Skill Tree & Devlog:** Hybridní Blueprints (komprimované Base64 + Drive odkazy + IndexedDB), hybridní mapa/dashboard Skill Tree, split Devlog + rozbalovací Full Chat Mentor + generování `README.md`.
+- **Fáze 1 — Design Systém & Shell:** `css/synth-os.css`, sdílený `js/shell.js` (levý dock + spodní telemetrická lišta), rebrand textů na SYNTH OS, nová `index.html` s černobílou Deep Space paralaxou a `tools.html` se stacked kartami.
+- **Fáze 2 — Firestore, Project Hub, GDPR & Legal:** Centrální `js/firebase-client.js`, `js/image-utils.js`, `firestore.rules`, migrace projektů z `localStorage` do Firestore, projektové karty s LED light-bleed barem, selektivním glass vrchem, vysouvacími tagy a CRUD operacemi (bezpečně bez XSS přes DOM API), GDPR smazání účtu a cloudových dat v `account.html` a právní stránka `legal.html` s odkazy v `account.html`, `login.html` a telemetrické liště.
+- **Fáze 3 — Detail, Roadmap, BOM & Bezpečnostní vrstva:** `project-detail.html`, AI návrh checkpointů s uživatelským výběrem, automatický přepočet %, BOM tabulka + `/functions/api/scrape.js` (SSRF ochrana + 5s timeout) + AI extrakce ceny + Cloudflare `_headers`.
+- **Fáze 4 — Blueprints, Skill Tree & Devlog:** Hybridní Blueprints (komprimované Base64 + Drive odkazy + IndexedDB), hybridní mapa/dashboard Skill Tree, split Devlog (Markdown sanitizovaný přes DOMPurify) + rozbalovací Full Chat Mentor + generování `README.md`.

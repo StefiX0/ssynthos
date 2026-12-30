@@ -153,6 +153,8 @@ function createDockHTML(activeNav) {
       <div class="synth-telemetry-group">
         <span class="synth-led-dot synth-led-dot--cyan"></span>
         <span class="synth-telemetry-brand">SYNTH_OS v2.0</span>
+        <span class="synth-telemetry-sep">|</span>
+        <a href="legal.html" class="synth-telemetry-link" title="Zásady ochrany soukromí a podmínky použití">LEGAL</a>
       </div>
 
       <div class="synth-telemetry-group">
@@ -189,8 +191,15 @@ function showToast(message, tone = 'cyan', durationMs = 2800) {
           : 'synth-led-dot--cyan';
 
   el.dataset.tone = tone;
-  el.innerHTML = `<span class="synth-led-dot ${dotClass}"></span><span></span>`;
-  el.querySelector('span:last-child').textContent = message;
+  el.textContent = '';
+
+  const dot = document.createElement('span');
+  dot.className = `synth-led-dot ${dotClass}`;
+  const text = document.createElement('span');
+  text.textContent = String(message ?? '');
+  el.appendChild(dot);
+  el.appendChild(text);
+
   el.classList.add('is-visible');
 
   if (toastTimer) clearTimeout(toastTimer);
@@ -219,7 +228,7 @@ function setSyncStatus(state = 'synced', customLabel = '') {
 }
 
 function refreshUser() {
-  const username = getStoredUsername() || 'OPERATOR';
+  const username = getStoredUsername() || 'GUEST';
   const userEl = document.getElementById('synth-telemetry-user');
   if (userEl) userEl.textContent = username;
 

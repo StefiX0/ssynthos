@@ -1,0 +1,410 @@
+rules_version = '2';
+
+// ===============================================================
+// SYNTH OS v2.0 - Cloud Firestore Security Rules
+// ===============================================================
+//
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structures:
+//
+// Collection: users
+// Document ID: {userId} (matches Firebase Auth UID)
+// Access: Strictly owner-only read, create, update, delete (contains private API key)
+// Fields:
+//   - username: string (optional, 0..100 chars) - operator display name
+//   - apiKey: string (optional, 0..500 chars) - user's private Gemini API key
+//   - updatedAt: timestamp (optional) - last profile update timestamp
+//
+// Collection: users/{userId}/projects
+// Document ID: {projectId} (auto-generated or client-assigned ID)
+// Access: Strictly owner-only read, create, update, delete
+// Fields:
+//   - name: string (required, 1..160 chars) - project title
+//   - description: string (optional, 0..5000 chars) - project goal / context
+//   - tags: list<string> (optional, max 20 items, max 1020 joined chars) - category tags
+//   - coverImage: string | null (optional, Base64 data:image/* URL up to 350000 chars, or empty/null)
+//   - progress: number (optional, 0..100) - completion percentage
+//   - checkpoints: list (optional, max 200 items) - roadmap milestone items
+//   - bom: list (optional, max 500 items) - Bill of Materials entries
+//   - skillTree: map (optional, keys in ['branches', 'nodes', 'edges', 'links', 'updatedAt'])
+//   - createdAt: timestamp | string (optional, immutable once set; string <= 64 chars allowed for legacy migration)
+//   - updatedAt: timestamp (optional) - last project modification timestamp
+//
+// Collection: users/{userId}/projects/{projectId}/blueprints
+// Document ID: {itemId}
+// Access: Owner-only read/delete; owner-only create/update when parent project exists
+// Fields:
+//   - name / title: string (at least one required, 1..200 chars) - asset label
+//   - type: string (optional, 1..40 chars) - asset kind (e.g., image, link, schematic)
+//   - description / notes / caption: string | null (optional, 0..2000 chars)
+//   - dataUrl / imageData / data: string | null (optional, Base64 data:image/* URL up to 400000 chars)
+//   - url / externalUrl / href: string | null (optional, http(s):// URL up to 2048 chars or empty)
+//   - provider / source / category: string | null (optional, 0..80 chars)
+//   - mimeType: string | null (optional, 0..100 chars)
+//   - fileName: string | null (optional, 0..255 chars)
+//   - size / sizeBytes / byteSize: number | null (optional, 0..1000000000)
+//   - width / height: number | null (optional, 0..20000)
+//   - tags: list<string> (optional, max 20 items, max 1020 joined chars)
+//   - createdAt: timestamp (optional, immutable once set)
+//   - updatedAt: timestamp (optional)
+//
+// Collection: users/{userId}/projects/{projectId}/devlogs
+// Document ID: {logId}
+// Access: Owner-only read/delete; owner-only create/update when parent project exists
+// Fields:
+//   - title: string | null (optional, 0..200 chars)
+//   - content / body / text / markdown: string (at least one content field or title non-empty, 0..30000 chars)
+//   - type / category / status: string | null (optional, 0..60 chars)
+//   - tags: list<string> (optional, max 20 items, max 1020 joined chars)
+//   - checkpointId: string | null (optional, 0..128 chars)
+//   - pinned: bool (optional)
+//   - createdAt: timestamp (optional, immutable once set)
+//   - updatedAt: timestamp (optional)
+//
+// Collection: users/{userId}/projects/{projectId}/mentorChat
+// Document ID: {msgId}
+// Access: Owner-only read/delete; owner-only create/update when parent project exists
+// Fields:
+//   - role: string (required, immutable on update, in ['user', 'model', 'assistant', 'system'])
+//   - text / content / message: string (at least one required and non-empty, 1..30000 chars)
+//   - model: string | null (optional, 0..100 chars)
+//   - createdAt / timestamp: timestamp (optional, immutable once set)
+//   - updatedAt: timestamp (optional)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the caller is authenticated via Firebase Auth
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the path scoped to userId
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Verify optional uid field matches caller on create
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    // Ensure optional uid field cannot be modified or injected on update
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        ('uid' in resource.data && request.resource.data.uid == resource.data.uid);
+    }
+
+    // Validate required fields exist on the resulting document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate the resulting document contains only allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Ensure specified fields are not modified on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Ensure a field cannot be changed or removed once set on an existing document
+    function isImmutableIfPresent(field) {
+      return !(field in resource.data) ||
+        (field in request.resource.data &&
+         request.resource.data[field] == resource.data[field]);
+    }
+
+    // Validate optional string field with min/max length bounds
+    function isOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+        (data[field] is string &&
+         data[field].size() >= minLen &&
+         data[field].size() <= maxLen);
+    }
+
+    // Validate optional nullable string field with min/max length bounds
+    function isOptionalNullableString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is string &&
+         data[field].size() >= minLen &&
+         data[field].size() <= maxLen);
+    }
+
+    // Validate optional nullable numeric field with min/max range bounds
+    function isOptionalNullableNumber(data, field, minVal, maxVal) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is number &&
+         data[field] >= minVal &&
+         data[field] <= maxVal);
+    }
+
+    // Validate HTTP/HTTPS URL format and length (blocks javascript:, data:, etc.)
+    function isValidUrl(url) {
+      return url is string &&
+        url.size() >= 8 &&
+        url.size() <= 2048 &&
+        url.matches('^https?://.*');
+    }
+
+    // Validate optional nullable URL field (allows empty string for cleared inputs)
+    function isOptionalUrl(data, field) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is string &&
+         (data[field].size() == 0 || isValidUrl(data[field])));
+    }
+
+    // Validate compressed Base64 raster image data URL without expensive full-string regex
+    // Explicitly excludes SVG and non-image data URIs to mitigate XSS risks
+    function isValidImageDataUrl(val, maxLen) {
+      return val is string &&
+        val.size() <= maxLen &&
+        (val.size() == 0 ||
+         (val.size() >= 23 && val[0:23] == 'data:image/jpeg;base64,') ||
+         (val.size() >= 23 && val[0:23] == 'data:image/webp;base64,') ||
+         (val.size() >= 22 && val[0:22] == 'data:image/png;base64,') ||
+         (val.size() >= 22 && val[0:22] == 'data:image/jpg;base64,') ||
+         (val.size() >= 22 && val[0:22] == 'data:image/gif;base64,'));
+    }
+
+    // Validate list of strings with item count and total joined length bounds
+    // list.join() enforces that every element is a string (fails evaluation on non-strings)
+    function isValidStringList(val, maxItems, maxJoinedLen) {
+      return val is list &&
+        val.size() <= maxItems &&
+        (val.size() == 0 || val.join(',').size() <= maxJoinedLen);
+    }
+
+    // Check that a parent project document exists before creating/updating subcollection items
+    function projectExists(userId, projectId) {
+      return exists(/databases/$(database)/documents/users/$(userId)/projects/$(projectId));
+    }
+
+    // ===============================================================
+    // Domain Validators (Used on BOTH create and update)
+    // ===============================================================
+
+    // Validate users/{userId} document (supports partial setDoc(..., { merge: true }))
+    function isValidUser(data) {
+      return hasOnlyAllowedFields(['username', 'apiKey', 'updatedAt']) &&
+        data.keys().size() > 0 &&
+        isOptionalString(data, 'username', 0, 100) &&
+        isOptionalString(data, 'apiKey', 0, 500) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    // Validate nested skillTree map on a project document
+    function isValidSkillTree(tree) {
+      return tree is map &&
+        tree.keys().hasOnly(['branches', 'nodes', 'edges', 'links', 'updatedAt']) &&
+        (!('branches' in tree) || (tree.branches is list && tree.branches.size() <= 50)) &&
+        (!('nodes' in tree) || (tree.nodes is list && tree.nodes.size() <= 300)) &&
+        (!('edges' in tree) || (tree.edges is list && tree.edges.size() <= 600)) &&
+        (!('links' in tree) || (tree.links is list && tree.links.size() <= 600)) &&
+        (!('updatedAt' in tree) || tree.updatedAt is timestamp);
+    }
+
+    // Validate users/{userId}/projects/{projectId} document
+    function isValidProject(data) {
+      return hasOnlyAllowedFields([
+          'name', 'description', 'tags', 'coverImage', 'progress',
+          'checkpoints', 'bom', 'skillTree', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields(['name']) &&
+        data.name is string &&
+        data.name.size() >= 1 &&
+        data.name.size() <= 160 &&
+        isOptionalString(data, 'description', 0, 5000) &&
+        (!('tags' in data) || isValidStringList(data.tags, 20, 1020)) &&
+        (!('coverImage' in data) ||
+          data.coverImage == null ||
+          isValidImageDataUrl(data.coverImage, 350000)) &&
+        (!('progress' in data) ||
+          (data.progress is number && data.progress >= 0 && data.progress <= 100)) &&
+        (!('checkpoints' in data) ||
+          (data.checkpoints is list && data.checkpoints.size() <= 200)) &&
+        (!('bom' in data) ||
+          (data.bom is list && data.bom.size() <= 500)) &&
+        (!('skillTree' in data) || isValidSkillTree(data.skillTree)) &&
+        (!('createdAt' in data) ||
+          data.createdAt is timestamp ||
+          (data.createdAt is string && data.createdAt.size() >= 1 && data.createdAt.size() <= 64)) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    // Validate users/{userId}/projects/{projectId}/blueprints/{itemId} document
+    function isValidBlueprint(data) {
+      return hasOnlyAllowedFields([
+          'name', 'title', 'type', 'description', 'notes', 'caption',
+          'dataUrl', 'imageData', 'data', 'url', 'externalUrl', 'href',
+          'provider', 'source', 'category', 'mimeType', 'fileName',
+          'size', 'sizeBytes', 'byteSize', 'width', 'height', 'tags',
+          'createdAt', 'updatedAt'
+        ]) &&
+        (('name' in data && data.name is string && data.name.size() >= 1 && data.name.size() <= 200) ||
+         ('title' in data && data.title is string && data.title.size() >= 1 && data.title.size() <= 200)) &&
+        isOptionalNullableString(data, 'name', 0, 200) &&
+        isOptionalNullableString(data, 'title', 0, 200) &&
+        isOptionalNullableString(data, 'type', 0, 40) &&
+        isOptionalNullableString(data, 'description', 0, 2000) &&
+        isOptionalNullableString(data, 'notes', 0, 2000) &&
+        isOptionalNullableString(data, 'caption', 0, 2000) &&
+        (!('dataUrl' in data) || data.dataUrl == null || isValidImageDataUrl(data.dataUrl, 400000)) &&
+        (!('imageData' in data) || data.imageData == null || isValidImageDataUrl(data.imageData, 400000)) &&
+        (!('data' in data) || data.data == null || isValidImageDataUrl(data.data, 400000)) &&
+        isOptionalUrl(data, 'url') &&
+        isOptionalUrl(data, 'externalUrl') &&
+        isOptionalUrl(data, 'href') &&
+        isOptionalNullableString(data, 'provider', 0, 80) &&
+        isOptionalNullableString(data, 'source', 0, 80) &&
+        isOptionalNullableString(data, 'category', 0, 80) &&
+        isOptionalNullableString(data, 'mimeType', 0, 100) &&
+        isOptionalNullableString(data, 'fileName', 0, 255) &&
+        isOptionalNullableNumber(data, 'size', 0, 1000000000) &&
+        isOptionalNullableNumber(data, 'sizeBytes', 0, 1000000000) &&
+        isOptionalNullableNumber(data, 'byteSize', 0, 1000000000) &&
+        isOptionalNullableNumber(data, 'width', 0, 20000) &&
+        isOptionalNullableNumber(data, 'height', 0, 20000) &&
+        (!('tags' in data) || isValidStringList(data.tags, 20, 1020)) &&
+        (!('createdAt' in data) || data.createdAt is timestamp) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    // Validate users/{userId}/projects/{projectId}/devlogs/{logId} document
+    function isValidDevlog(data) {
+      return hasOnlyAllowedFields([
+          'title', 'content', 'body', 'text', 'markdown',
+          'type', 'category', 'status', 'tags', 'checkpointId',
+          'pinned', 'createdAt', 'updatedAt'
+        ]) &&
+        (('content' in data && data.content is string && data.content.size() >= 1 && data.content.size() <= 30000) ||
+         ('body' in data && data.body is string && data.body.size() >= 1 && data.body.size() <= 30000) ||
+         ('text' in data && data.text is string && data.text.size() >= 1 && data.text.size() <= 30000) ||
+         ('markdown' in data && data.markdown is string && data.markdown.size() >= 1 && data.markdown.size() <= 30000) ||
+         ('title' in data && data.title is string && data.title.size() >= 1 && data.title.size() <= 200)) &&
+        isOptionalNullableString(data, 'title', 0, 200) &&
+        isOptionalNullableString(data, 'content', 0, 30000) &&
+        isOptionalNullableString(data, 'body', 0, 30000) &&
+        isOptionalNullableString(data, 'text', 0, 30000) &&
+        isOptionalNullableString(data, 'markdown', 0, 30000) &&
+        isOptionalNullableString(data, 'type', 0, 60) &&
+        isOptionalNullableString(data, 'category', 0, 60) &&
+        isOptionalNullableString(data, 'status', 0, 60) &&
+        (!('tags' in data) || isValidStringList(data.tags, 20, 1020)) &&
+        isOptionalNullableString(data, 'checkpointId', 0, 128) &&
+        (!('pinned' in data) || data.pinned is bool) &&
+        (!('createdAt' in data) || data.createdAt is timestamp) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    // Validate users/{userId}/projects/{projectId}/mentorChat/{msgId} document
+    function isValidMentorMessage(data) {
+      return hasOnlyAllowedFields([
+          'role', 'text', 'content', 'message', 'model',
+          'createdAt', 'timestamp', 'updatedAt'
+        ]) &&
+        hasRequiredFields(['role']) &&
+        data.role is string &&
+        data.role in ['user', 'model', 'assistant', 'system'] &&
+        (('text' in data && data.text is string && data.text.size() >= 1 && data.text.size() <= 30000) ||
+         ('content' in data && data.content is string && data.content.size() >= 1 && data.content.size() <= 30000) ||
+         ('message' in data && data.message is string && data.message.size() >= 1 && data.message.size() <= 30000)) &&
+        isOptionalNullableString(data, 'text', 0, 30000) &&
+        isOptionalNullableString(data, 'content', 0, 30000) &&
+        isOptionalNullableString(data, 'message', 0, 30000) &&
+        isOptionalNullableString(data, 'model', 0, 100) &&
+        (!('createdAt' in data) || data.createdAt is timestamp) &&
+        (!('timestamp' in data) || data.timestamp is timestamp) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // User profile & private settings (PII & Gemini API key - strictly owner-only)
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && uidUnchanged() && isValidUser(request.resource.data);
+      allow update: if isOwner(userId) && uidNotModified() && isValidUser(request.resource.data);
+      allow delete: if isOwner(userId);
+
+      // User's synced projects
+      match /projects/{projectId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && uidUnchanged() && isValidProject(request.resource.data);
+        allow update: if isOwner(userId) &&
+          uidNotModified() &&
+          isValidProject(request.resource.data) &&
+          isImmutableIfPresent('createdAt');
+        allow delete: if isOwner(userId);
+
+        // Project blueprints (compressed Base64 images & external links)
+        match /blueprints/{itemId} {
+          allow read: if isOwner(userId);
+          allow create: if isOwner(userId) &&
+            uidUnchanged() &&
+            projectExists(userId, projectId) &&
+            isValidBlueprint(request.resource.data);
+          allow update: if isOwner(userId) &&
+            uidNotModified() &&
+            projectExists(userId, projectId) &&
+            isValidBlueprint(request.resource.data) &&
+            isImmutableIfPresent('createdAt');
+          allow delete: if isOwner(userId);
+        }
+
+        // Chronological project devlogs
+        match /devlogs/{logId} {
+          allow read: if isOwner(userId);
+          allow create: if isOwner(userId) &&
+            uidUnchanged() &&
+            projectExists(userId, projectId) &&
+            isValidDevlog(request.resource.data);
+          allow update: if isOwner(userId) &&
+            uidNotModified() &&
+            projectExists(userId, projectId) &&
+            isValidDevlog(request.resource.data) &&
+            isImmutableIfPresent('createdAt');
+          allow delete: if isOwner(userId);
+        }
+
+        // AI Mentor chat history
+        match /mentorChat/{msgId} {
+          allow read: if isOwner(userId);
+          allow create: if isOwner(userId) &&
+            uidUnchanged() &&
+            projectExists(userId, projectId) &&
+            isValidMentorMessage(request.resource.data);
+          allow update: if isOwner(userId) &&
+            uidNotModified() &&
+            projectExists(userId, projectId) &&
+            isValidMentorMessage(request.resource.data) &&
+            areImmutableFieldsUnchanged(['role']) &&
+            isImmutableIfPresent('createdAt') &&
+            isImmutableIfPresent('timestamp');
+          allow delete: if isOwner(userId);
+        }
+      }
+    }
+
+    // Default deny: explicitly block all other collections and paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

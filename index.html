@@ -11,7 +11,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="css/synth-os.css">
 </head>
-<body class="synth-space" data-active-nav="home" data-sync-status="synced">
+<body class="synth-space" data-active-nav="home" data-auth-required="false" data-sync-status="syncing">
 
   <div id="synth-space-canvas" class="synth-space-canvas" aria-hidden="true"></div>
 
@@ -19,7 +19,7 @@
     <div class="w-full max-w-6xl mx-auto px-5 sm:px-8 py-8 sm:py-12 flex-grow flex flex-col justify-center gap-7">
 
       <!-- Command Deck Header -->
-      <section class="synth-crosshairs border border-[#1E242E] border-t-white/15 rounded-xl bg-[#0D1015]/75 backdrop-blur-md p-6 sm:p-8" data-spotlight>
+      <section class="synth-crosshairs border border-[#1E242E] border-t-white/15 rounded-xl bg-[#0D1015]/80 backdrop-blur-md p-6 sm:p-8" data-spotlight>
         <span class="synth-xhair synth-xhair--tl" aria-hidden="true"></span>
         <span class="synth-xhair synth-xhair--tr" aria-hidden="true"></span>
         <span class="synth-xhair synth-xhair--bl" aria-hidden="true"></span>
@@ -68,7 +68,7 @@
             <div class="flex items-center justify-between gap-3">
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-lg bg-[#05070A] border border-[#1E242E] flex items-center justify-center text-[#00E5FF]">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <svg width="20" height="20" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M3 6a2 2 0 0 1 2-2h4.2l2 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z" />
                     <path d="M8 13h8" />
                     <path d="M8 16.5h5" />
@@ -80,7 +80,7 @@
               </div>
 
               <span id="home-projects-count" class="synth-badge synth-badge--cyan tabular-nums">
-                0 PROJEKTŮ
+                SYNCING...
               </span>
             </div>
 
@@ -89,7 +89,7 @@
                 Project Hub
               </h2>
               <p class="mt-2 text-sm text-[#8B949E] leading-relaxed">
-                Centrální přehled aktivních hardwarových i softwarových projektů, sledování postupu a organizace podle štítků.
+                Centrální cloudový přehled aktivních hardwarových i softwarových projektů, sledování postupu a organizace podle štítků.
               </p>
             </div>
 
@@ -103,7 +103,7 @@
                 <div class="synth-led-fill" style="--progress: 0%;"></div>
               </div>
               <div class="flex items-center justify-between font-mono text-[10px] tracking-wider text-[#5A6472] pt-0.5">
-                <span id="home-projects-meta">PŘIPRAVENO K INICIALIZACI</span>
+                <span id="home-projects-meta">SYNCHRONIZACE S FIRESTORE...</span>
                 <span>HUB // MOD_01</span>
               </div>
             </div>
@@ -115,7 +115,7 @@
             </span>
             <a href="projects.html" class="synth-btn synth-btn--primary">
               <span>Otevřít Hub</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M7 17 17 7" />
                 <path d="M8 7h9v9" />
               </svg>
@@ -134,7 +134,7 @@
             <div class="flex items-center justify-between gap-3">
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-lg bg-[#05070A] border border-[#1E242E] flex items-center justify-center text-[#00FFA3]">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <svg width="20" height="20" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <rect x="4" y="4" width="16" height="16" rx="2" />
                     <rect x="9" y="9" width="6" height="6" />
                     <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
@@ -183,7 +183,7 @@
             </span>
             <a href="tools.html" class="synth-btn synth-btn--mint">
               <span>Otevřít Tools</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M7 17 17 7" />
                 <path d="M8 7h9v9" />
               </svg>
@@ -229,13 +229,13 @@
             <div class="flex flex-col gap-1">
               <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#5A6472]">GEMINI API KEY</span>
               <span id="home-api-badge" class="synth-badge synth-badge--warn">
-                <span class="synth-led-dot synth-led-dot--warn"></span>
-                <span>CHECKING</span>
+                <span id="home-api-dot" class="synth-led-dot synth-led-dot--warn"></span>
+                <span id="home-api-text">CHECKING</span>
               </span>
             </div>
 
             <a href="account.html" class="synth-btn ml-auto md:ml-2">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="3" />
                 <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
               </svg>
@@ -251,13 +251,19 @@
   <script type="module" src="js/space-parallax.js"></script>
   <script type="module" src="js/shell.js"></script>
   <script type="module">
+    import {
+      watchAuth,
+      subscribeProjects,
+      migrateLocalProjectsIfNeeded
+    } from './js/firebase-client.js';
+
     function formatProjectCount(count) {
       if (count === 1) return '1 PROJEKT';
       if (count >= 2 && count <= 4) return `${count} PROJEKTY`;
       return `${count} PROJEKTŮ`;
     }
 
-    function hydrateHomeTelemetry() {
+    function updateIdentityAndApi() {
       const user = (localStorage.getItem('SYNTH_USERNAME') || 'OPERATOR').trim();
       const heroUser = document.getElementById('hero-username');
       const cardUser = document.getElementById('account-card-username');
@@ -268,20 +274,16 @@
         (localStorage.getItem('SYNTH_API_KEY') || localStorage.getItem('GEMINI_API_KEY') || '').trim()
       );
       const apiBadge = document.getElementById('home-api-badge');
-      if (apiBadge) {
+      const apiDot = document.getElementById('home-api-dot');
+      const apiText = document.getElementById('home-api-text');
+      if (apiBadge && apiDot && apiText) {
         apiBadge.className = `synth-badge ${hasKey ? 'synth-badge--mint' : 'synth-badge--warn'}`;
-        apiBadge.innerHTML = hasKey
-          ? '<span class="synth-led-dot synth-led-dot--mint"></span><span>CONFIGURED</span>'
-          : '<span class="synth-led-dot synth-led-dot--warn"></span><span>NOT SET</span>';
+        apiDot.className = `synth-led-dot ${hasKey ? 'synth-led-dot--mint' : 'synth-led-dot--warn'}`;
+        apiText.textContent = hasKey ? 'CONFIGURED' : 'NOT SET';
       }
+    }
 
-      let projects = [];
-      try {
-        projects = JSON.parse(localStorage.getItem('SYNTH_PROJECTS') || '[]') || [];
-      } catch {
-        projects = [];
-      }
-
+    function renderProjectsSummary(projects) {
       const countEl = document.getElementById('home-projects-count');
       const pctEl = document.getElementById('home-projects-pct');
       const barEl = document.getElementById('home-projects-bar');
@@ -306,13 +308,34 @@
       }
       if (metaEl) {
         metaEl.textContent = count > 0
-          ? `AKTIVNÍ ZÁZNAMY: ${String(count).padStart(2, '0')}`
+          ? `CLOUD ZÁZNAMY: ${String(count).padStart(2, '0')}`
           : 'ZATÍM ŽÁDNÉ PROJEKTY — OTEVŘI HUB';
       }
     }
 
-    document.addEventListener('DOMContentLoaded', hydrateHomeTelemetry);
-    window.addEventListener('storage', hydrateHomeTelemetry);
+    updateIdentityAndApi();
+    window.addEventListener('storage', updateIdentityAndApi);
+
+    let unsubscribe = null;
+    watchAuth(async (user) => {
+      updateIdentityAndApi();
+
+      try {
+        await migrateLocalProjectsIfNeeded(user.uid);
+      } catch (err) {
+        console.error('Migrace z úvodní stránky selhala:', err);
+      }
+
+      if (unsubscribe) unsubscribe();
+      unsubscribe = subscribeProjects(
+        user.uid,
+        (projects) => renderProjectsSummary(projects),
+        () => {
+          const metaEl = document.getElementById('home-projects-meta');
+          if (metaEl) metaEl.textContent = 'CHYBA NAČÍTÁNÍ Z FIRESTORE';
+        }
+      );
+    });
   </script>
 </body>
 </html>
