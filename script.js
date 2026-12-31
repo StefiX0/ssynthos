@@ -269,6 +269,21 @@ async function handleArduinoMode(apiKey) {
 // =================================================================
 
 async function sendToGemini(apiKey, systemPrompt, userParts) {
+    const notify = (detail) => {
+        try { window.dispatchEvent(new CustomEvent('synth:gemini', { detail })); } catch (e) { /* ignore */ }
+    };
+    notify({ phase: 'start' });
+    try {
+        const text = await sendToGeminiCore(apiKey, systemPrompt, userParts);
+        notify({ phase: 'end', ok: true });
+        return text;
+    } catch (err) {
+        notify({ phase: 'end', ok: false });
+        throw err;
+    }
+}
+
+async function sendToGeminiCore(apiKey, systemPrompt, userParts) {
     const models = Array.isArray(CONFIG.MODELS) && CONFIG.MODELS.length > 0
         ? CONFIG.MODELS
         : [CONFIG.MODEL_NAME];

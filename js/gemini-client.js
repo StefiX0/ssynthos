@@ -78,7 +78,7 @@ async function callModelEndpoint(modelName, apiKey, payload) {
  * Generates text from Gemini API with automatic fallback across GEMINI_MODELS.
  * @param {{ systemInstruction?: string, prompt: string, temperature?: number, responseMimeType?: string, apiKey?: string }} options
  */
-export async function generateGeminiText(options) {
+async function generateGeminiTextCore(options) {
   const apiKey = (options?.apiKey || getStoredGeminiKey()).trim();
   if (!apiKey) {
     throw new Error('Chybí Gemini API klíč. Nastav jej v SYS // ACCOUNT.');
@@ -177,7 +177,7 @@ export async function generateGeminiJson(options) {
  * Multi-turn chat generation for AI Mentor using GEMINI_MODELS fallback.
  * @param {{ systemInstruction?: string, messages: Array<{ role: string, text: string }>, temperature?: number, apiKey?: string }} options
  */
-export async function generateGeminiChat(options) {
+async function generateGeminiChatCore(options) {
   const apiKey = (options?.apiKey || getStoredGeminiKey()).trim();
   if (!apiKey) {
     throw new Error('Chybí Gemini API klíč. Nastav jej v SYS // ACCOUNT.');
@@ -224,4 +224,50 @@ export async function generateGeminiChat(options) {
   }
 
   throw lastError || new Error('Volání AI Mentora selhalo.');
+}
+
+/**
+ * Broadcasts Gemini request lifecycle so the SYNTH OS dock badge can show
+ * ACTIVE / WORKING / ERROR (consumed by js/shell.js via window event).
+ */
+function emitGeminiStatus(phase, ok) {
+  try {
+    window.dispatchEvent(new CustomEvent('synth:gemini', { detail: { phase, ok } }));
+  } catch {
+    // non-browser context - ignore
+  }
+}
+
+async function trackGeminiRequest(task) {
+  emitGeminiStatus('start');
+  try {
+    const result = await task();
+    emitGeminiStatus('end', true);
+    return result;
+  } catch (err) {
+    emitGeminiStatus('end', false);
+    throw err;
+  }
+}
+
+/**
+ * Generates text from Gemini API with automatic fallback across GEMINI_MODELS.
+ */
+export async function generateGeminiText(options) {
+  const apiKey = (options?.apiKey || getStoredGeminiKey()).trim();
+  if (!apiKey) {
+    throw new Error('Chybí Gemini API klíč. Nastav jej v SYS // ACCOUNT.');
+  }
+  return trackGeminiRequest(() => generateGeminiTextCore({ ...options, apiKey }));
+}
+
+/**
+ * Multi-turn chat generation for AI Mentor using GEMINI_MODELS fallback.
+ */
+export async function generateGeminiChat(options) {
+  const apiKey = (options?.apiKey || getStoredGeminiKey()).trim();
+  if (!apiKey) {
+    throw new Error('Chybí Gemini API klíč. Nastav jej v SYS // ACCOUNT.');
+  }
+  return trackGeminiRequest(() => generateGeminiChatCore({ ...options, apiKey }));
 }

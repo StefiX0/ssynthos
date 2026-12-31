@@ -208,7 +208,15 @@
         </section>
 
         <!-- 4-Tab Navigation Bar -->
-        <nav class="synth-tabs" role="tablist" aria-label="Sekce detailu projektu">
+        <nav class="synth-tabs" id="synth-tabs" role="tablist" aria-label="Sekce detailu projektu">
+          <span class="synth-tab-slider synth-tab-slider--hover is-snap" id="tab-slider-hover" aria-hidden="true"></span>
+          <span class="synth-tab-slider synth-tab-slider--active is-snap" id="tab-slider-active" data-theme="bom" aria-hidden="true">
+            <i class="synth-tab-pattern" data-pattern="bom"></i>
+            <i class="synth-tab-pattern" data-pattern="blueprints"></i>
+            <i class="synth-tab-pattern" data-pattern="skilltree"></i>
+            <i class="synth-tab-pattern" data-pattern="devlog"></i>
+          </span>
+
           <button type="button" class="synth-tab-btn is-active" data-tab="bom" role="tab" aria-selected="true" aria-controls="tab-panel-bom">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
@@ -1075,6 +1083,10 @@
       loadingEl.classList.add('hidden');
       missingEl.classList.add('hidden');
       workspaceEl.classList.remove('hidden');
+      if (!sliderPlaced) {
+        positionSliders(false);
+        requestAnimationFrame(() => positionSliders(false));
+      }
 
       renderCover(project.coverImage);
 
@@ -1167,7 +1179,44 @@
       devlog: document.getElementById('tab-panel-devlog')
     };
 
+    /* Tab sliders (hover + active) */
+    const tabsNav = document.getElementById('synth-tabs');
+    const sliderHover = document.getElementById('tab-slider-hover');
+    const sliderActive = document.getElementById('tab-slider-active');
+    let activeTabKey = 'bom';
+    let sliderPlaced = false;
+
+    function placeSlider(slider, btn) {
+      if (!slider || !btn) return;
+      slider.style.width = `${btn.offsetWidth}px`;
+      slider.style.height = `${btn.offsetHeight}px`;
+      slider.style.transform = `translate(${btn.offsetLeft}px, ${btn.offsetTop}px)`;
+    }
+
+    function snap(slider, fn) {
+      slider.classList.add('is-snap');
+      fn();
+      void slider.offsetWidth; // force reflow so the position is applied without animation
+      slider.classList.remove('is-snap');
+    }
+
+    function getActiveButton() {
+      return Array.from(tabButtons).find((b) => b.dataset.tab === activeTabKey);
+    }
+
+    function positionSliders(animate) {
+      const btn = getActiveButton();
+      if (!btn || !btn.offsetWidth) return; // workspace still hidden
+      if (animate && sliderPlaced) {
+        placeSlider(sliderActive, btn);
+      } else {
+        snap(sliderActive, () => placeSlider(sliderActive, btn));
+        sliderPlaced = true;
+      }
+    }
+
     function activateTab(tabKey) {
+      activeTabKey = tabKey;
       tabButtons.forEach((btn) => {
         const active = btn.dataset.tab === tabKey;
         btn.classList.toggle('is-active', active);
@@ -1176,11 +1225,35 @@
       Object.entries(tabPanels).forEach(([key, panel]) => {
         if (panel) panel.classList.toggle('hidden', key !== tabKey);
       });
+      sliderActive.dataset.theme = tabKey;
+      positionSliders(true);
     }
 
     tabButtons.forEach((btn) => {
       btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+      btn.addEventListener('mouseenter', () => {
+        const wasHidden = getComputedStyle(sliderHover).opacity === '0';
+        if (wasHidden) {
+          snap(sliderHover, () => placeSlider(sliderHover, btn));
+        } else {
+          placeSlider(sliderHover, btn);
+        }
+        sliderHover.style.opacity = '1';
+      });
     });
+
+    tabsNav.addEventListener('mouseleave', () => {
+      sliderHover.style.opacity = '0';
+    });
+
+    window.addEventListener('resize', () => positionSliders(false));
+    window.addEventListener('load', () => positionSliders(false));
+    if (document.fonts?.ready) document.fonts.ready.then(() => positionSliders(false));
+    if (window.ResizeObserver) {
+      // Snap on initial reveal; glide smoothly on subsequent layout width changes
+      new ResizeObserver(() => positionSliders(sliderPlaced)).observe(tabsNav);
+    }
+    requestAnimationFrame(() => positionSliders(false));
 
     /* Bootstrap */
     if (!projectId) {

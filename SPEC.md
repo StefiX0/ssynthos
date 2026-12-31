@@ -98,3 +98,10 @@ Horní přehledový panel (název, změna fotky, editovatelný kontext projektu,
 - **Fáze 2 — Firestore, Project Hub, GDPR & Legal:** Centrální `js/firebase-client.js`, `js/image-utils.js`, `firestore.rules`, migrace projektů z `localStorage` do Firestore, projektové karty s LED light-bleed barem, selektivním glass vrchem, vysouvacími tagy a CRUD operacemi (bezpečně bez XSS přes DOM API), GDPR smazání účtu a cloudových dat v `account.html` a právní stránka `legal.html` s odkazy v `account.html`, `login.html` a telemetrické liště.
 - **Fáze 3 — Detail, Roadmap, BOM & Bezpečnostní vrstva:** `project-detail.html`, AI návrh checkpointů s uživatelským výběrem, automatický přepočet %, BOM tabulka + `/functions/api/scrape.js` (SSRF ochrana + 5s timeout) + AI extrakce ceny + Cloudflare `_headers`.
 - **Fáze 4 — Blueprints, Skill Tree & Devlog:** Hybridní Blueprints (komprimované Base64 + Drive odkazy + IndexedDB), hybridní mapa/dashboard Skill Tree, split Devlog (Markdown sanitizovaný přes DOMPurify) + rozbalovací Full Chat Mentor + generování `README.md`.
+
+## UI Polish (v2.0.1)
+
+- **Project tab bar:** 58px tabs with two absolutely-positioned sliders (hover `rgba(255,255,255,0.04)`, active slider with themed pure-CSS background: KUSOVNÍK cyan hatch + ruler ticks, BLUEPRINTS azure double grid, SKILL TREE emerald PCB nodes, DEVLOG & MENTOR violet CRT scanlines). Positions are recomputed on click, resize, font load and when the workspace becomes visible.
+- **Muted LED buttons:** `.synth-btn` surfaces stay dark (`#0f131a`), accent color only on text, icon, 1px border and a narrow glow (`0 0 8px`, alpha 0.12 at rest, 0.18 on hover).
+- **Gemini API badge:** no LED dot; monospace state word `ACTIVE` / `OFFLINE` / `WORKING` (pulse) / `ERROR`, driven by `synth:gemini` window events from `js/gemini-client.js` and `script.js`.
+- **BOM `Stav` column:** styled checkbox only, no `MÁM`/`NEMÁM` text.
