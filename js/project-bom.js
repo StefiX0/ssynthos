@@ -186,12 +186,12 @@ export function initProjectBom({ getProject, saveProject }) {
       const tr = document.createElement('tr');
       if (item.owned) tr.className = 'is-owned';
 
-      // 1. Stav (checklist vlevo: Mám / Nemám)
+      // 1. Stav (checklist vlevo, pouze stylizovaný checkbox bez textového štítku)
       const tdStatus = document.createElement('td');
-      tdStatus.className = 'w-[96px]';
+      tdStatus.className = 'w-[64px]';
 
       const statusWrap = document.createElement('div');
-      statusWrap.className = 'flex items-center gap-2';
+      statusWrap.className = 'flex items-center';
 
       const checkBtn = document.createElement('button');
       checkBtn.type = 'button';
@@ -207,14 +207,7 @@ export function initProjectBom({ getProject, saveProject }) {
         persistBom(next);
       });
 
-      const statusTag = document.createElement('span');
-      statusTag.className = `font-mono text-[10px] uppercase tracking-wider ${
-        item.owned ? 'text-[#00FFA3]' : 'text-[#5A6472]'
-      }`;
-      statusTag.textContent = item.owned ? 'MÁM' : 'NEMÁM';
-
       statusWrap.appendChild(checkBtn);
-      statusWrap.appendChild(statusTag);
       tdStatus.appendChild(statusWrap);
 
       // 2. Název & Specifikace (kliknutí na název otevře URL v nové kartě)

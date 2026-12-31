@@ -446,6 +446,42 @@ export async function createProject(uid, data) {
   }
 }
 
+function normalizeSkillResources(rawResources) {
+  if (!Array.isArray(rawResources)) return [];
+  const out = [];
+  const seenUrls = new Set();
+
+  for (let i = 0; i < rawResources.length && out.length < 6; i++) {
+    const entry = rawResources[i];
+    const rawUrl = String(entry?.url || '').trim().slice(0, 2048);
+    if (!rawUrl || !isSafeHttpUrl(rawUrl)) continue;
+    let normalizedUrl = rawUrl;
+    try {
+      const parsed = new URL(rawUrl);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') continue;
+      normalizedUrl = parsed.toString();
+    } catch {
+      continue;
+    }
+    if (seenUrls.has(normalizedUrl)) continue;
+    seenUrls.add(normalizedUrl);
+
+    const rawLabel = String(entry?.label || entry?.title || '').trim().slice(0, 120);
+    let fallbackLabel = normalizedUrl;
+    try {
+      fallbackLabel = new URL(normalizedUrl).hostname.replace(/^www\./, '');
+    } catch {
+      // keep raw
+    }
+    out.push({
+      label: rawLabel || fallbackLabel,
+      url: normalizedUrl
+    });
+  }
+
+  return out;
+}
+
 export function normalizeSkillTree(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
   const rawBranches = Array.isArray(src.branches) ? src.branches : [];
@@ -467,6 +503,7 @@ export function normalizeSkillTree(raw) {
 
   const allowedImportance = new Set(['core', 'important', 'optional']);
   const allowedStatus = new Set(['none', 'learning', 'mastered']);
+  const allowedLevels = new Set(['basic', 'intermediate', 'advanced']);
   const nodes = [];
   const nodeIds = new Set();
 
@@ -482,11 +519,35 @@ export function normalizeSkillTree(raw) {
       : branches[0]?.id || 'br_default';
     const importance = allowedImportance.has(n?.importance) ? n.importance : 'important';
     const status = allowedStatus.has(n?.status) ? n.status : 'none';
+    const level = allowedLevels.has(n?.level) ? n.level : 'basic';
+    const application = String(n?.application || '').trim().slice(0, 1200);
+    const howToLearn = String(n?.howToLearn || '').trim().slice(0, 2500);
+    const resources = normalizeSkillResources(n?.resources);
     const notes = String(n?.notes || '').trim().slice(0, 2000);
     const parentId = n?.parentId ? String(n.parentId).slice(0, 48) : null;
 
-    nodes.push({ id, title, branchId, importance, status, notes, parentId });
+    nodes.push({
+      id,
+      title,
+      branchId,
+      importance,
+      level,
+      status,
+      application,
+      howToLearn,
+      resources,
+      notes,
+      parentId
+    });
   }
+
+  // Ensure parentId references an existing node in the same tree (avoid dangling/self refs)
+  const validNodeIds = new Set(nodes.map((n) => n.id));
+  nodes.forEach((n) => {
+    if (n.parentId && (!validNodeIds.has(n.parentId) || n.parentId === n.id)) {
+      n.parentId = null;
+    }
+  });
 
   return { branches, nodes };
 }

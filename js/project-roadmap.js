@@ -426,22 +426,35 @@ export function initProjectRoadmap({ getProject, saveProject }) {
         ? data
         : Array.isArray(data?.checkpoints)
           ? data.checkpoints
-          : [];
+          : Array.isArray(data?.milestones)
+            ? data.milestones
+            : [];
 
       const parsed = rawItems
-        .map((item) => (typeof item === 'string' ? item : item?.title || ''))
+        .map((item) => (typeof item === 'string' ? item : item?.title || item?.name || ''))
         .map((s) => String(s).trim().slice(0, 220))
         .filter((s) => s.length > 0);
 
       if (parsed.length === 0) {
-        throw new Error('AI nevrátilo žádné použitelné milníky. Zkus doplnit popis projektu.');
+        console.error('[SYNTH Roadmap] AI vrátilo prázdný nebo nečekaný JSON tvar:', data);
+        throw new Error('Chyba formátu odpovědi: AI nevrátilo žádné použitelné milníky.');
       }
 
       aiProposals = parsed.map((title) => ({ title, selected: true }));
       renderAiProposals();
       aiModal.classList.remove('hidden');
     } catch (err) {
-      window.SynthShell?.showToast(err.message || 'Generování roadmapy selhalo.', 'danger', 4500);
+      console.error('[SYNTH Roadmap] Generování milníků selhalo:', {
+        status: err?.status ?? null,
+        apiMessage: err?.apiMessage ?? null,
+        message: err?.message,
+        error: err
+      });
+      window.SynthShell?.showToast(
+        err?.message || 'Generování milníků selhalo (neznámá chyba).',
+        'danger',
+        5500
+      );
     } finally {
       btnAiSuggest.disabled = false;
       if (labelSpan) labelSpan.textContent = originalText;

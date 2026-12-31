@@ -64,13 +64,16 @@ function getStoredUsername() {
   return (localStorage.getItem('SYNTH_USERNAME') || '').trim();
 }
 
-function hasStoredApiKey() {
-  const key = (
+function getStoredApiKey() {
+  return (
     localStorage.getItem('SYNTH_API_KEY') ||
     localStorage.getItem('GEMINI_API_KEY') ||
     ''
   ).trim();
-  return key.length > 0;
+}
+
+function hasStoredApiKey() {
+  return getStoredApiKey().length > 0;
 }
 
 function formatClock(date = new Date()) {
@@ -116,11 +119,8 @@ function createDockHTML(activeNav) {
 
       <div class="synth-dock-footer">
         <a href="account.html" class="synth-dock-engine-pill" id="synth-dock-api-pill" title="Konfigurace Gemini API klíče">
-          <span class="inline-flex items-center gap-2">
-            <span class="synth-led-dot synth-led-dot--muted" id="synth-dock-api-dot"></span>
-            <span>GEMINI API</span>
-          </span>
-          <span id="synth-dock-api-state">CHECK</span>
+          <span>GEMINI API</span>
+          <span id="synth-dock-api-state" class="synth-api-state synth-api-state--offline">OFFLINE</span>
         </a>
 
         <a href="account.html" class="synth-dock-link ${accountActive}" ${accountActive ? 'aria-current="page"' : ''}>
@@ -151,7 +151,6 @@ function createDockHTML(activeNav) {
 
     <footer class="synth-telemetry" role="status" aria-live="polite">
       <div class="synth-telemetry-group">
-        <span class="synth-led-dot synth-led-dot--cyan"></span>
         <span class="synth-telemetry-brand">SYNTH_OS v2.0</span>
         <span class="synth-telemetry-sep">|</span>
         <a href="legal.html" class="synth-telemetry-link" title="Zásady ochrany soukromí a podmínky použití">LEGAL</a>
@@ -232,15 +231,45 @@ function refreshUser() {
   const userEl = document.getElementById('synth-telemetry-user');
   if (userEl) userEl.textContent = username;
 
-  const apiReady = hasStoredApiKey();
-  const apiDot = document.getElementById('synth-dock-api-dot');
-  const apiState = document.getElementById('synth-dock-api-state');
-  if (apiDot && apiState) {
-    apiDot.className = `synth-led-dot ${apiReady ? 'synth-led-dot--mint' : 'synth-led-dot--warn'}`;
-    apiState.textContent = apiReady ? 'READY' : 'UNSET';
-    apiState.style.color = apiReady ? 'var(--accent-mint)' : 'var(--accent-warn)';
+  const currentKey = getStoredApiKey();
+  if (currentKey !== apiStatus.lastKey) {
+    apiStatus.lastKey = currentKey;
+    apiStatus.lastFailed = false;
   }
+  renderApiState();
 }
+
+/* Gemini API badge state machine: ACTIVE / OFFLINE / WORKING / ERROR */
+const apiStatus = { inflight: 0, lastFailed: false, lastKey: getStoredApiKey() };
+
+function computeApiState() {
+  if (apiStatus.inflight > 0) return 'working';
+  if (!hasStoredApiKey()) return 'offline';
+  if (apiStatus.lastFailed) return 'error';
+  return 'active';
+}
+
+function renderApiState() {
+  const el = document.getElementById('synth-dock-api-state');
+  if (!el) return;
+  const state = computeApiState();
+  el.textContent = state.toUpperCase();
+  el.className = `synth-api-state synth-api-state--${state}`;
+  el.dataset.state = state;
+  const pill = document.getElementById('synth-dock-api-pill');
+  if (pill) pill.setAttribute('aria-label', `Gemini API: ${state.toUpperCase()}`);
+}
+
+window.addEventListener('synth:gemini', (event) => {
+  const detail = event?.detail || {};
+  if (detail.phase === 'start') {
+    apiStatus.inflight += 1;
+  } else if (detail.phase === 'end') {
+    apiStatus.inflight = Math.max(0, apiStatus.inflight - 1);
+    apiStatus.lastFailed = detail.ok === false;
+  }
+  renderApiState();
+});
 
 function initSpotlightTracking() {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
