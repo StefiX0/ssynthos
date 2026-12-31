@@ -105,3 +105,8 @@ Horní přehledový panel (název, změna fotky, editovatelný kontext projektu,
 - **Muted LED buttons:** `.synth-btn` surfaces stay dark (`#0f131a`), accent color only on text, icon, 1px border and a narrow glow (`0 0 8px`, alpha 0.12 at rest, 0.18 on hover).
 - **Gemini API badge:** no LED dot; monospace state word `ACTIVE` / `OFFLINE` / `WORKING` (pulse) / `ERROR`, driven by `synth:gemini` window events from `js/gemini-client.js` and `script.js`.
 - **BOM `Stav` column:** styled checkbox only, no `MÁM`/`NEMÁM` text.
+
+## AI Modules & Deep Skill Tree (v2.0.2)
+
+- **Unified Gemini API Client (`js/gemini-client.js`):** Single `executeWithFallbackAndRetry` core shared across AI Mentor, Milestone Generator, BOM Scraper, Skill Tree, and README Generator (`v1beta`, `gemini-2.5-flash` -> `gemini-3-flash-preview`), max 2 retries (`1.5s`, `3s`) strictly for HTTP `429`/`503`, `parseGeminiJson` markdown-fence stripper, full `console.error` diagnostics, truthful user-facing errors, and `WORKING` / `ACTIVE` / `ERROR` badge tracking across the entire JSON request lifecycle.
+- **Deep Technical Skill Tree (`js/project-skilltree.js`, `js/firebase-client.js`):** Focuses strictly on real technical skills (never tasks/milestones) organized in discipline branches with 3 progression tiers (`basic`, `intermediate`, `advanced`) and prerequisite links (`parentId`). Clicking any node opens a SYNTH OS Skill Detail modal with project application, learning guide & common pitfalls, verified anti-404 resource links (official root docs or targeted search URLs), instant `MASTERED` toggle persisted to Firestore, per-node AI enrichment, and automatic legacy-tree upgrade banner (zero changes required to `firestore.rules`).

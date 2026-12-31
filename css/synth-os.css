@@ -2079,6 +2079,91 @@ pre code.hljs {
   filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.55));
 }
 
+.synth-skill-detail-card {
+  border-radius: var(--radius-control);
+  background-color: #080B10;
+  border: 1px solid var(--border-subtle);
+  padding: 14px 16px;
+}
+
+.synth-mastered-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: var(--radius-control);
+  background-color: #0f131a;
+  border: 1px solid #2A3444;
+  color: #C9D1D9;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.synth-mastered-toggle:hover {
+  background-color: #12161f;
+  border-color: rgba(52, 211, 153, 0.5);
+  color: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.16);
+}
+
+.synth-mastered-toggle.is-mastered {
+  background-color: #0c1f1a;
+  border-color: rgba(0, 255, 163, 0.55);
+  color: var(--accent-mint);
+  box-shadow: 0 0 8px rgba(0, 255, 163, 0.16);
+}
+
+.synth-mastered-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1px solid #2A3444;
+  background-color: #080B10;
+  color: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.synth-mastered-toggle.is-mastered .synth-mastered-check {
+  background-color: rgba(0, 255, 163, 0.16);
+  border-color: var(--accent-mint);
+  color: var(--accent-mint);
+}
+
+.synth-filter-btn[data-status="mastered"].is-active {
+  background-color: #0c1f1a;
+  border-color: rgba(0, 255, 163, 0.45);
+  color: var(--accent-mint);
+}
+
+.synth-resource-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background-color: #0f131a;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.synth-resource-link:hover {
+  background-color: #12161f;
+  border-color: rgba(167, 139, 250, 0.5);
+  color: #c4b5fd;
+  box-shadow: 0 0 8px rgba(167, 139, 250, 0.14);
+}
+
 /* Devlog & AI Mentor Asymmetric Split View (~65% Devlog / ~35% Mentor) */
 .synth-devlog-split {
   display: grid;
