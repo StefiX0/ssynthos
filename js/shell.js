@@ -177,7 +177,15 @@ function createDockHTML(activeNav) {
 let toastTimer = null;
 
 function showToast(message, tone = 'cyan', durationMs = 2800) {
-  const el = document.getElementById('synth-toast');
+  let el = document.getElementById('synth-toast');
+  if (!el && document.body) {
+    el = document.createElement('div');
+    el.id = 'synth-toast';
+    el.className = 'synth-toast';
+    el.setAttribute('role', 'alert');
+    el.setAttribute('aria-live', 'assertive');
+    document.body.appendChild(el);
+  }
   if (!el) return;
 
   const dotClass =

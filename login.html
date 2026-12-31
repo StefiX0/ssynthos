@@ -71,7 +71,7 @@
         </div>
 
         <div class="flex flex-col gap-3 mt-1">
-          <button type="submit" class="synth-btn synth-btn--primary synth-btn--lg w-full">
+          <button type="submit" id="btn-email-login" class="synth-btn synth-btn--primary synth-btn--lg w-full">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
               <polyline points="10 17 15 12 10 7" />
@@ -80,7 +80,7 @@
             <span>Přihlásit se</span>
           </button>
 
-          <button type="button" onclick="if (window.registerUser) registerUser();" class="synth-btn w-full">
+          <button type="button" id="btn-email-register" onclick="if (window.registerUser) registerUser();" class="synth-btn w-full">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
               <circle cx="9" cy="7" r="4" />
@@ -91,6 +91,31 @@
           </button>
         </div>
       </form>
+
+      <!-- OAuth Divider -->
+      <div class="flex items-center gap-3 my-5">
+        <span class="h-px flex-1 bg-[#1E242E]"></span>
+        <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#5A6472]">NEBO</span>
+        <span class="h-px flex-1 bg-[#1E242E]"></span>
+      </div>
+
+      <!-- Google OAuth Sign-In -->
+      <button type="button" id="btn-google-login" class="synth-btn synth-btn--lg w-full">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.26-.96 2.33-2.04 3.04l3.3 2.56c1.92-1.77 3.04-4.38 3.04-7.47 0-.72-.06-1.41-.19-2.03H12z" />
+          <path fill="#4285F4" d="M12 22c2.75 0 5.06-.91 6.76-2.47l-3.3-2.56c-.91.61-2.08.98-3.46.98-2.66 0-4.92-1.8-5.72-4.22H2.87v2.64C4.56 19.72 8.01 22 12 22z" />
+          <path fill="#FBBC05" d="M6.28 13.73a6.03 6.03 0 0 1 0-3.46V7.63H2.87a9.99 9.99 0 0 0 0 8.74l3.41-2.64z" />
+          <path fill="#34A853" d="M12 6.05c1.5 0 2.84.51 3.9 1.52l2.92-2.92C17.05 3 14.74 2 12 2 8.01 2 4.56 4.28 2.87 7.63l3.41 2.64C7.08 7.85 9.34 6.05 12 6.05z" />
+        </svg>
+        <span id="btn-google-login-label">Pokračovat přes Google</span>
+      </button>
+
+      <!-- Forgot Password Trigger -->
+      <div class="mt-5 pt-4 border-t border-white/10 text-center">
+        <button type="button" id="btn-open-reset-modal" class="bg-transparent border-0 p-0 font-mono text-[11px] uppercase tracking-[0.14em] text-[#8B949E] hover:text-[#00E5FF] transition-colors cursor-pointer">
+          Zapomenuté heslo?
+        </button>
+      </div>
     </section>
 
     <footer class="mt-6 flex flex-col items-center gap-2 text-center font-mono text-[10px] uppercase tracking-[0.16em] text-[#5A6472]">
@@ -102,6 +127,51 @@
 
   </main>
 
+  <!-- Password Reset HUD Modal -->
+  <div id="reset-pwd-modal" class="fixed inset-0 bg-[#05070A]/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+    <div class="synth-glass synth-crosshairs w-full max-w-md p-6 sm:p-7 bg-[#0D1015]/95 shadow-[0_24px_64px_rgba(0,0,0,0.85)]">
+      <span class="synth-xhair synth-xhair--tl" aria-hidden="true"></span>
+      <span class="synth-xhair synth-xhair--tr" aria-hidden="true"></span>
+      <span class="synth-xhair synth-xhair--bl" aria-hidden="true"></span>
+      <span class="synth-xhair synth-xhair--br" aria-hidden="true"></span>
+
+      <div class="flex items-center justify-between border-b border-[#1E242E] pb-4 mb-5">
+        <div>
+          <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#00E5FF]">AUTH // PASSWORD_RECOVERY</div>
+          <h2 id="reset-modal-title" class="text-lg font-bold text-[#F3F4F6] mt-0.5">Obnovení zapomenutého hesla</h2>
+        </div>
+        <button type="button" id="btn-close-reset-modal" class="text-[#8B949E] hover:text-[#F3F4F6] p-1.5 rounded-lg hover:bg-white/5 transition-colors" aria-label="Zavřít okno">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="reset-pwd-form" class="flex flex-col gap-4">
+        <p class="text-sm text-[#8B949E] leading-relaxed m-0">
+          Zadej e-mailovou adresu svého účtu. Pošleme ti zabezpečený odkaz pro nastavení nového hesla.
+        </p>
+
+        <div>
+          <label for="reset-email-input" class="synth-label">E-mail účtu</label>
+          <input type="email" id="reset-email-input" autocomplete="email" required placeholder="operator@synth.os" class="synth-input synth-input--mono">
+        </div>
+
+        <div id="reset-feedback" class="hidden rounded-lg px-3.5 py-2.5 font-mono text-xs leading-relaxed" role="status"></div>
+
+        <div class="flex justify-end gap-3 pt-3 border-t border-[#1E242E]">
+          <button type="button" id="btn-cancel-reset-modal" class="synth-btn">
+            Zavřít
+          </button>
+          <button type="submit" id="btn-submit-reset" class="synth-btn synth-btn--primary">
+            Odeslat odkaz
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     // Funkce pro zobrazení/skrytí hesla (nezávislá na načtení Firebase SDK)
     window.togglePassword = () => {
@@ -110,53 +180,203 @@
 
       if (pwdInput.type === 'password') {
         pwdInput.type = 'text';
-        pwdBtn.innerText = 'SKRYJ';
+        pwdBtn.textContent = 'SKRYJ';
       } else {
         pwdInput.type = 'password';
-        pwdBtn.innerText = 'UKAŽ';
+        pwdBtn.textContent = 'UKAŽ';
       }
     };
   </script>
   <script type="module" src="js/space-parallax.js"></script>
   <script type="module" src="js/shell.js"></script>
   <script type="module">
-    import { signInUser, registerNewUser } from './js/firebase-client.js';
+    import {
+      signInUser,
+      registerNewUser,
+      signInWithGoogle,
+      requestPasswordReset,
+      mapAuthError
+    } from './js/firebase-client.js';
+
+    const emailInput = document.getElementById('login-email');
+    const pwdInput = document.getElementById('login-password');
+    const errorDiv = document.getElementById('error-msg');
+    const btnEmailLogin = document.getElementById('btn-email-login');
+    const btnEmailRegister = document.getElementById('btn-email-register');
+    const btnGoogleLogin = document.getElementById('btn-google-login');
+    const btnGoogleLabel = document.getElementById('btn-google-login-label');
+
+    // Password reset modal elements
+    const resetModal = document.getElementById('reset-pwd-modal');
+    const resetForm = document.getElementById('reset-pwd-form');
+    const resetEmailInput = document.getElementById('reset-email-input');
+    const resetFeedbackEl = document.getElementById('reset-feedback');
+    const btnOpenReset = document.getElementById('btn-open-reset-modal');
+    const btnCloseReset = document.getElementById('btn-close-reset-modal');
+    const btnCancelReset = document.getElementById('btn-cancel-reset-modal');
+    const btnSubmitReset = document.getElementById('btn-submit-reset');
+
+    function showAuthError(message) {
+      if (!message) {
+        errorDiv.classList.add('hidden');
+        errorDiv.textContent = '';
+        return;
+      }
+      errorDiv.textContent = message;
+      errorDiv.classList.remove('hidden');
+    }
+
+    function setAuthBusy(busy) {
+      btnEmailLogin.disabled = busy;
+      btnEmailRegister.disabled = busy;
+      btnGoogleLogin.disabled = busy;
+    }
+
+    function showResetFeedback(message, isError = false) {
+      if (!message) {
+        resetFeedbackEl.classList.add('hidden');
+        resetFeedbackEl.textContent = '';
+        return;
+      }
+      resetFeedbackEl.className = isError
+        ? 'rounded-lg bg-[#EF4444]/10 border border-[#EF4444]/35 px-3.5 py-2.5 font-mono text-xs text-[#FCA5A5] leading-relaxed'
+        : 'rounded-lg bg-[#00FFA3]/10 border border-[#00FFA3]/35 px-3.5 py-2.5 font-mono text-xs text-[#A7F3D0] leading-relaxed';
+      resetFeedbackEl.textContent = message;
+    }
+
+    function openResetModal() {
+      showResetFeedback('');
+      resetEmailInput.value = emailInput.value.trim();
+      btnSubmitReset.disabled = false;
+      btnSubmitReset.textContent = 'Odeslat odkaz';
+      resetModal.classList.remove('hidden');
+      setTimeout(() => resetEmailInput.focus(), 40);
+    }
+
+    function closeResetModal() {
+      resetModal.classList.add('hidden');
+      showResetFeedback('');
+    }
 
     window.loginUser = async () => {
-      const email = document.getElementById('login-email').value.trim();
-      const password = document.getElementById('login-password').value;
-      const errorDiv = document.getElementById('error-msg');
-      errorDiv.classList.add('hidden');
+      const email = emailInput.value.trim();
+      const password = pwdInput.value;
+      showAuthError('');
 
+      if (!email || !password) {
+        showAuthError('Zadej e-mail i přístupové heslo.');
+        return;
+      }
+
+      setAuthBusy(true);
       try {
         await signInUser(email, password);
         window.location.href = 'index.html';
-      } catch {
-        errorDiv.textContent = 'Chyba: Špatný e-mail nebo heslo.';
-        errorDiv.classList.remove('hidden');
+      } catch (err) {
+        console.error('[SYNTH Auth] Email login selhal:', err);
+        const msg = mapAuthError(err);
+        showAuthError(msg);
+        window.SynthShell?.showToast(msg, 'danger', 4000);
+        setAuthBusy(false);
       }
     };
 
     window.registerUser = async () => {
-      const email = document.getElementById('login-email').value.trim();
-      const password = document.getElementById('login-password').value;
-      const errorDiv = document.getElementById('error-msg');
-      errorDiv.classList.add('hidden');
+      const email = emailInput.value.trim();
+      const password = pwdInput.value;
+      showAuthError('');
 
+      if (!email) {
+        showAuthError('Zadej platnou e-mailovou adresu.');
+        return;
+      }
       if (password.length < 6) {
-        errorDiv.textContent = 'Heslo musí mít aspoň 6 znaků!';
-        errorDiv.classList.remove('hidden');
+        showAuthError('Heslo musí mít alespoň 6 znaků.');
         return;
       }
 
+      setAuthBusy(true);
       try {
         await registerNewUser(email, password);
         window.location.href = 'index.html';
-      } catch {
-        errorDiv.textContent = 'Chyba při registraci. Účet už možná existuje.';
-        errorDiv.classList.remove('hidden');
+      } catch (err) {
+        console.error('[SYNTH Auth] Registrace selhala:', err);
+        const msg = mapAuthError(err);
+        showAuthError(msg);
+        window.SynthShell?.showToast(msg, 'danger', 4000);
+        setAuthBusy(false);
       }
     };
+
+    btnGoogleLogin.addEventListener('click', async () => {
+      showAuthError('');
+      setAuthBusy(true);
+      btnGoogleLabel.textContent = 'PŘIHLAŠUJI PŘES GOOGLE...';
+
+      try {
+        await signInWithGoogle();
+        window.location.href = 'index.html';
+      } catch (err) {
+        const code = err?.code || '';
+        if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+          // Benign cancellation: subtle toast without red alert box
+          window.SynthShell?.showToast('Přihlášení přes Google bylo zrušeno.', 'warn', 2600);
+        } else {
+          console.error('[SYNTH Auth] Google přihlášení selhalo:', err);
+          const msg = mapAuthError(err);
+          showAuthError(msg);
+          window.SynthShell?.showToast(msg, 'danger', 5000);
+        }
+        btnGoogleLabel.textContent = 'Pokračovat přes Google';
+        setAuthBusy(false);
+      }
+    });
+
+    btnOpenReset.addEventListener('click', openResetModal);
+    btnCloseReset.addEventListener('click', closeResetModal);
+    btnCancelReset.addEventListener('click', closeResetModal);
+    resetModal.addEventListener('click', (e) => {
+      if (e.target === resetModal) closeResetModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !resetModal.classList.contains('hidden')) {
+        closeResetModal();
+      }
+    });
+
+    resetForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const targetEmail = resetEmailInput.value.trim();
+      showResetFeedback('');
+
+      btnSubmitReset.disabled = true;
+      btnSubmitReset.textContent = 'ODESÍLÁM...';
+
+      try {
+        await requestPasswordReset(targetEmail);
+        const confirmMsg =
+          'Pokud účet s tímto e-mailem existuje, poslali jsme odkaz pro obnovení hesla. Zkontroluj i složku Spam.';
+        showResetFeedback(confirmMsg, false);
+        window.SynthShell?.showToast('Odkaz pro obnovení hesla byl odeslán.', 'mint', 4500);
+      } catch (err) {
+        console.error('[SYNTH Auth] Odeslání resetu hesla selhalo:', err);
+        const code = err?.code || '';
+        // Do not leak user existence on auth/user-not-found (privacy best practice)
+        if (code === 'auth/user-not-found') {
+          const confirmMsg =
+            'Pokud účet s tímto e-mailem existuje, poslali jsme odkaz pro obnovení hesla. Zkontroluj i složku Spam.';
+          showResetFeedback(confirmMsg, false);
+          window.SynthShell?.showToast('Odkaz pro obnovení hesla byl odeslán.', 'mint', 4500);
+        } else {
+          const msg = mapAuthError(err);
+          showResetFeedback(msg, true);
+          window.SynthShell?.showToast(msg, 'danger', 4500);
+        }
+      } finally {
+        btnSubmitReset.disabled = false;
+        btnSubmitReset.textContent = 'Odeslat odkaz';
+      }
+    });
   </script>
 </body>
 </html>

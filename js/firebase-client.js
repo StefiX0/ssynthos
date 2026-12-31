@@ -11,6 +11,12 @@ import {
   onAuthStateChanged,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
+  GoogleAuthProvider,
+  signInWithPopup,
+  reauthenticateWithPopup,
+  sendPasswordResetEmail,
+  verifyBeforeUpdateEmail,
+  updatePassword,
   signOut,
   deleteUser,
   EmailAuthProvider,
@@ -220,10 +226,38 @@ export async function updateUserProfile(uid, patch) {
   }
 }
 
+export function getUserAuthProviders(user) {
+  const providerData = Array.isArray(user?.providerData) ? user.providerData : [];
+  const providerIds = providerData.map((p) => p?.providerId).filter(Boolean);
+  const hasPassword = providerIds.includes('password');
+  const hasGoogle = providerIds.includes('google.com');
+
+  let label = 'EMAIL / HESLO';
+  if (hasGoogle && hasPassword) {
+    label = 'GOOGLE + EMAIL';
+  } else if (hasGoogle) {
+    label = 'GOOGLE OAUTH';
+  } else if (hasPassword) {
+    label = 'EMAIL / HESLO';
+  } else if (providerIds.length > 0) {
+    label = providerIds[0].toUpperCase();
+  }
+
+  return { hasPassword, hasGoogle, providerIds, label };
+}
+
+function deriveInitialUsername(user, fallbackEmail = '') {
+  const displayName = String(user?.displayName || '').trim().slice(0, 100);
+  if (displayName.length >= 2) return displayName;
+  const emailPart = String(user?.email || fallbackEmail || '').split('@')[0].trim().slice(0, 100);
+  if (emailPart.length >= 2) return emailPart;
+  return 'Operator';
+}
+
 export async function signInUser(email, password) {
   const credential = await signInWithEmailAndPassword(auth, email, password);
   const user = credential.user;
-  const fallbackName = (email || '').split('@')[0] || 'Operator';
+  const fallbackName = deriveInitialUsername(user, email);
 
   try {
     const profile = await getUserProfile(user.uid);
@@ -244,7 +278,7 @@ export async function signInUser(email, password) {
 export async function registerNewUser(email, password) {
   const credential = await createUserWithEmailAndPassword(auth, email, password);
   const user = credential.user;
-  const username = (email || '').split('@')[0] || 'Operator';
+  const username = deriveInitialUsername(user, email);
 
   localStorage.setItem('SYNTH_USERNAME', username);
   try {
@@ -258,6 +292,119 @@ export async function registerNewUser(email, password) {
   }
 
   return user;
+}
+
+export async function signInWithGoogle() {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+
+  const credential = await signInWithPopup(auth, provider);
+  const user = credential.user;
+  const fallbackName = deriveInitialUsername(user);
+
+  let profile = null;
+  try {
+    profile = await getUserProfile(user.uid);
+  } catch (error) {
+    console.error('Čtení profilu po Google přihlášení selhalo:', error);
+  }
+
+  // First-time Google sign-in: initialize Firestore user profile & local cache identically to email registration
+  if (!profile || !profile.username) {
+    localStorage.setItem('SYNTH_USERNAME', fallbackName);
+    refreshShellUser();
+    try {
+      await setDoc(
+        doc(db, 'users', user.uid),
+        { username: fallbackName, updatedAt: serverTimestamp() },
+        { merge: true }
+      );
+    } catch (error) {
+      console.error('Počáteční zápis profilu Google uživatele do Firestore selhal:', error);
+    }
+  }
+
+  return user;
+}
+
+export async function requestPasswordReset(email) {
+  const cleanEmail = String(email || '').trim();
+  if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    const err = new Error('Zadej platnou e-mailovou adresu.');
+    err.code = 'auth/invalid-email';
+    throw err;
+  }
+  await sendPasswordResetEmail(auth, cleanEmail);
+}
+
+async function reauthenticateWithCurrentPassword(user, currentPassword) {
+  if (!user || !user.email) {
+    throw new Error('Aktuální účet nemá přiřazený e-mail pro ověření heslem.');
+  }
+  const cleanPwd = String(currentPassword || '');
+  if (!cleanPwd) {
+    throw new Error('Zadej své aktuální heslo pro bezpečnostní ověření.');
+  }
+  const credential = EmailAuthProvider.credential(user.email, cleanPwd);
+  await reauthenticateWithCredential(user, credential);
+}
+
+export async function changeUserEmail(currentPassword, newEmail) {
+  const user = auth.currentUser;
+  if (!user) {
+    throw new Error('Uživatel není přihlášen.');
+  }
+  const { hasPassword } = getUserAuthProviders(user);
+  if (!hasPassword) {
+    throw new Error('Tento účet je spravován přes Google a nepodporuje změnu e-mailu zde.');
+  }
+
+  const cleanNewEmail = String(newEmail || '').trim();
+  if (!cleanNewEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanNewEmail)) {
+    throw new Error('Zadej platnou novou e-mailovou adresu.');
+  }
+  if (user.email && cleanNewEmail.toLowerCase() === user.email.toLowerCase()) {
+    throw new Error('Nový e-mail je stejný jako tvůj současný e-mail.');
+  }
+
+  setSyncState('syncing', 'OVĚŘUJI E-MAIL...');
+  try {
+    await reauthenticateWithCurrentPassword(user, currentPassword);
+    await verifyBeforeUpdateEmail(user, cleanNewEmail);
+    setSyncState('synced');
+  } catch (error) {
+    setSyncState('error', 'AUTH: ERR');
+    throw new Error(mapAuthError(error));
+  }
+}
+
+export async function changeUserPassword(currentPassword, newPassword) {
+  const user = auth.currentUser;
+  if (!user) {
+    throw new Error('Uživatel není přihlášen.');
+  }
+  const { hasPassword } = getUserAuthProviders(user);
+  if (!hasPassword) {
+    throw new Error('Tento účet je spravován přes Google a nepodporuje změnu hesla zde.');
+  }
+
+  const cleanNewPwd = String(newPassword || '');
+  if (cleanNewPwd.length < 6) {
+    throw new Error('Nové heslo musí mít alespoň 6 znaků.');
+  }
+  if (cleanNewPwd === String(currentPassword || '')) {
+    throw new Error('Nové heslo se musí lišit od aktuálního hesla.');
+  }
+
+  setSyncState('syncing', 'UKLÁDÁM HESLO...');
+  try {
+    await reauthenticateWithCurrentPassword(user, currentPassword);
+    await updatePassword(user, cleanNewPwd);
+    setSyncState('synced');
+  } catch (error) {
+    setSyncState('error', 'AUTH: ERR');
+    throw new Error(mapAuthError(error));
+  }
 }
 
 export async function signOutUser() {
@@ -286,8 +433,8 @@ export function watchAuth(callback, options = {}) {
       } catch (error) {
         console.error('Chyba synchronizace profilu:', error);
       }
-      if (!localStorage.getItem('SYNTH_USERNAME') && user.email) {
-        localStorage.setItem('SYNTH_USERNAME', user.email.split('@')[0]);
+      if (!localStorage.getItem('SYNTH_USERNAME')) {
+        localStorage.setItem('SYNTH_USERNAME', deriveInitialUsername(user));
         refreshShellUser();
       }
     }
@@ -946,13 +1093,33 @@ export async function migrateLocalProjectsIfNeeded(uid) {
 export function mapAuthError(error) {
   const code = error?.code || '';
   switch (code) {
+    case 'auth/popup-closed-by-user':
+    case 'auth/cancelled-popup-request':
+      return 'Přihlášení přes Google bylo zrušeno.';
+    case 'auth/popup-blocked':
+      return 'Prohlížeč zablokoval vyskakovací okno Google. Povol vyskakovací okna pro tuto stránku a zkus to znovu.';
+    case 'auth/account-exists-with-different-credential':
+      return 'Účet s tímto e-mailem už existuje pod jiným způsobem přihlášení (např. e-mail a heslo). Přihlas se původní metodou.';
+    case 'auth/unauthorized-domain':
+      return 'Tato doména není povolena pro Google přihlášení ve Firebase Authentication.';
+    case 'auth/operation-not-allowed':
+      return 'Tato metoda přihlášení není ve Firebase projektu povolena.';
+    case 'auth/invalid-email':
+      return 'Zadej platnou e-mailovou adresu.';
+    case 'auth/email-already-in-use':
+      return 'Tento e-mail je už zaregistrovaný u jiného účtu.';
+    case 'auth/weak-password':
+      return 'Heslo je příliš slabé. Použij alespoň 6 znaků.';
+    case 'auth/user-not-found':
     case 'auth/wrong-password':
     case 'auth/invalid-credential':
-      return 'Nesprávné heslo. Ověř přihlašovací údaje a zkus to znovu.';
+      return 'Nesprávný e-mail nebo heslo. Ověř přihlašovací údaje a zkus to znovu.';
     case 'auth/requires-recent-login':
-      return 'Pro smazání účtu je nutné nedávné přihlášení. Zadej své aktuální heslo.';
+      return 'Pro tuto bezpečnostní akci je nutné čerstvé přihlášení. Zadej aktuální heslo nebo se znovu přihlas.';
     case 'auth/too-many-requests':
       return 'Příliš mnoho pokusů. Počkej chvíli a zkus to znovu.';
+    case 'auth/network-request-failed':
+      return 'Chyba síťového spojení s Firebase. Zkontroluj připojení k internetu.';
     case 'permission-denied':
       return 'Nedostatečná oprávnění ve Firestore. Ověř nasazená firestore.rules.';
     default:
@@ -973,8 +1140,9 @@ export async function deleteAccountAndCloudData(password, onStage) {
   setSyncState('syncing', 'MAZÁNÍ ÚČTU...');
 
   try {
-    // 1. Re-authenticate FIRST so an invalid password never leaves partial cloud data deleted
-    if (user.email) {
+    // 1. Re-authenticate FIRST so failed verification never leaves partial cloud data deleted
+    const { hasPassword, hasGoogle } = getUserAuthProviders(user);
+    if (hasPassword && user.email) {
       const cleanPwd = String(password || '');
       if (!cleanPwd) {
         throw new Error('Zadej své aktuální heslo pro potvrzení smazání účtu.');
@@ -982,6 +1150,11 @@ export async function deleteAccountAndCloudData(password, onStage) {
       report('OVĚŘUJI IDENTITU...');
       const credential = EmailAuthProvider.credential(user.email, cleanPwd);
       await reauthenticateWithCredential(user, credential);
+    } else if (hasGoogle) {
+      report('OVĚŘUJI PŘES GOOGLE...');
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      await reauthenticateWithPopup(user, provider);
     }
 
     // 2. Delete every project and all its subcollections under users/{uid}/projects
