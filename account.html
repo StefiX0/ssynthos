@@ -177,6 +177,136 @@
 
       </div>
 
+      <!-- Zabezpečení účtu (Authentication) -->
+      <section class="synth-panel synth-crosshairs p-6 sm:p-7 flex flex-col gap-5" data-spotlight>
+        <span class="synth-xhair synth-xhair--tl" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--tr" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--bl" aria-hidden="true"></span>
+        <span class="synth-xhair synth-xhair--br" aria-hidden="true"></span>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#1E242E]">
+          <div>
+            <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#00E5FF]">
+              AUTH // SECURITY_SETTINGS
+            </div>
+            <h3 class="text-xl font-bold text-[#F3F4F6] mt-1">
+              Zabezpečení účtu (Authentication)
+            </h3>
+            <p class="text-sm text-[#8B949E] mt-1 m-0">
+              Správa přihlašovacího e-mailu, hesla a ověření identity přes Firebase Authentication.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#5A6472]">POSKYTOVATEL:</span>
+            <span id="auth-provider-badge" class="synth-badge synth-badge--cyan">NAČÍTÁNÍ...</span>
+          </div>
+        </div>
+
+        <!-- Google-Only Account Info Card -->
+        <div id="auth-google-only-card" class="hidden rounded-lg bg-[#080B10] border border-[#1E242E] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-start gap-3.5 min-w-0">
+            <div class="w-10 h-10 rounded-lg bg-[#0D1015] border border-[#2A3444] flex items-center justify-center shrink-0">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.26-.96 2.33-2.04 3.04l3.3 2.56c1.92-1.77 3.04-4.38 3.04-7.47 0-.72-.06-1.41-.19-2.03H12z" />
+                <path fill="#4285F4" d="M12 22c2.75 0 5.06-.91 6.76-2.47l-3.3-2.56c-.91.61-2.08.98-3.46.98-2.66 0-4.92-1.8-5.72-4.22H2.87v2.64C4.56 19.72 8.01 22 12 22z" />
+                <path fill="#FBBC05" d="M6.28 13.73a6.03 6.03 0 0 1 0-3.46V7.63H2.87a9.99 9.99 0 0 0 0 8.74l3.41-2.64z" />
+                <path fill="#34A853" d="M12 6.05c1.5 0 2.84.51 3.9 1.52l2.92-2.92C17.05 3 14.74 2 12 2 8.01 2 4.56 4.28 2.87 7.63l3.41 2.64C7.08 7.85 9.34 6.05 12 6.05z" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#F3F4F6]">
+                Účet je připojen přes Google OAuth
+              </div>
+              <p class="text-sm text-[#8B949E] mt-1 m-0 leading-relaxed">
+                Přihlašovací e-mail, heslo i dvoufázové ověření jsou spravovány přímo v nastavení tvého Google účtu.
+              </p>
+            </div>
+          </div>
+
+          <a href="https://myaccount.google.com/security" target="_blank" rel="noopener noreferrer" class="synth-btn synth-btn--sm shrink-0 self-start sm:self-center">
+            <span>Zabezpečení Google</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+              <polyline points="15 3 21 3 21 9" />
+              <line x1="10" y1="14" x2="21" y2="3" />
+            </svg>
+          </a>
+        </div>
+
+        <!-- Email / Password Provider Management Forms -->
+        <div id="auth-password-controls" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+          <!-- Změna e-mailu (verifyBeforeUpdateEmail) -->
+          <form id="change-email-form" class="rounded-lg bg-[#080B10] border border-[#1E242E] p-5 flex flex-col justify-between gap-4">
+            <div class="flex flex-col gap-3.5">
+              <div>
+                <div class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#00E5FF]">01 // ZMĚNA E-MAILU</div>
+                <p class="text-xs text-[#8B949E] mt-1 m-0 leading-relaxed">
+                  Nová adresa se projeví až po kliknutí na ověřovací odkaz, který pošleme do nového e-mailu.
+                </p>
+              </div>
+
+              <div>
+                <label for="sec-new-email" class="synth-label">Nový e-mail</label>
+                <input type="email" id="sec-new-email" autocomplete="email" required placeholder="novy-email@domena.cz" class="synth-input synth-input--mono">
+              </div>
+
+              <div>
+                <label for="sec-email-current-pwd" class="synth-label">Aktuální heslo (ověření identity)</label>
+                <input type="password" id="sec-email-current-pwd" autocomplete="current-password" required placeholder="Zadej současné heslo..." class="synth-input synth-input--mono">
+              </div>
+
+              <div id="sec-email-feedback" class="hidden rounded-lg px-3.5 py-2.5 font-mono text-xs leading-relaxed" role="status"></div>
+            </div>
+
+            <button type="submit" id="btn-change-email" class="synth-btn synth-btn--primary w-full">
+              <span>Odeslat ověřovací e-mail</span>
+            </button>
+          </form>
+
+          <!-- Změna hesla (updatePassword + reset odkaz) -->
+          <form id="change-password-form" class="rounded-lg bg-[#080B10] border border-[#1E242E] p-5 flex flex-col justify-between gap-4">
+            <div class="flex flex-col gap-3.5">
+              <div>
+                <div class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#00FFA3]">02 // ZMĚNA HESLA</div>
+                <p class="text-xs text-[#8B949E] mt-1 m-0 leading-relaxed">
+                  Před změnou hesla ověříme tvé aktuální heslo. Nové heslo musí mít minimálně 6 znaků.
+                </p>
+              </div>
+
+              <div>
+                <label for="sec-pwd-current" class="synth-label">Aktuální heslo</label>
+                <input type="password" id="sec-pwd-current" autocomplete="current-password" required placeholder="Současné heslo..." class="synth-input synth-input--mono">
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="sec-pwd-new" class="synth-label">Nové heslo (min. 6 znaků)</label>
+                  <input type="password" id="sec-pwd-new" autocomplete="new-password" minlength="6" required placeholder="Nové heslo..." class="synth-input synth-input--mono">
+                </div>
+                <div>
+                  <label for="sec-pwd-confirm" class="synth-label">Potvrzení nového hesla</label>
+                  <input type="password" id="sec-pwd-confirm" autocomplete="new-password" minlength="6" required placeholder="Zopakuj heslo..." class="synth-input synth-input--mono">
+                </div>
+              </div>
+
+              <div id="sec-pwd-feedback" class="hidden rounded-lg px-3.5 py-2.5 font-mono text-xs leading-relaxed" role="status"></div>
+            </div>
+
+            <div class="flex flex-col gap-2.5">
+              <button type="submit" id="btn-change-password" class="synth-btn synth-btn--mint w-full">
+                <span>Aktualizovat heslo</span>
+              </button>
+              <button type="button" id="btn-sec-send-reset" class="synth-btn synth-btn--sm w-full">
+                <span>Poslat resetovací odkaz na e-mail</span>
+              </button>
+            </div>
+          </form>
+
+        </div>
+      </section>
+
       <!-- GDPR, Soukromí & Smazání účtu -->
       <section class="synth-panel synth-crosshairs p-6 sm:p-7 border-[#EF4444]/25" data-spotlight>
         <span class="synth-xhair synth-xhair--tl" aria-hidden="true"></span>
@@ -254,9 +384,13 @@
           Tato akce nenávratně smaže dokument uživatele, všechny projekty a jejich podkolekce (<code class="text-[#F3F4F6]">blueprints</code>, <code class="text-[#F3F4F6]">devlogs</code>, <code class="text-[#F3F4F6]">mentorChat</code>) ve Firestore a následně smaže účet ve Firebase Auth.
         </p>
 
-        <div>
+        <div id="gdpr-pwd-field-wrap">
           <label for="gdpr-delete-password" class="synth-label">Aktuální heslo (pro bezpečnostní ověření)</label>
           <input type="password" id="gdpr-delete-password" autocomplete="current-password" required placeholder="Zadej své heslo..." class="synth-input synth-input--mono">
+        </div>
+
+        <div id="gdpr-google-reauth-note" class="hidden rounded-lg bg-[#080B10] border border-[#1E242E] px-3.5 py-2.5 font-mono text-xs text-[#8B949E]">
+          Pro bezpečnostní ověření se po potvrzení otevře přihlašovací okno Google.
         </div>
 
         <div>
@@ -300,22 +434,63 @@
       watchAuth,
       updateUserProfile,
       signOutUser,
-      deleteAccountAndCloudData
+      deleteAccountAndCloudData,
+      getUserAuthProviders,
+      changeUserEmail,
+      changeUserPassword,
+      requestPasswordReset,
+      mapAuthError
     } from './js/firebase-client.js';
 
+    let currentUser = null;
     let currentUserUid = null;
+    let userHasPasswordProvider = false;
 
     const accUsernameEl = document.getElementById('acc-username');
     const accEmailEl = document.getElementById('acc-email');
     const apiKeyInput = document.getElementById('apiKey');
     const newNameInput = document.getElementById('new-username-input');
 
+    // Authentication Security section elements
+    const authProviderBadgeEl = document.getElementById('auth-provider-badge');
+    const authGoogleOnlyCard = document.getElementById('auth-google-only-card');
+    const authPasswordControls = document.getElementById('auth-password-controls');
+
+    const changeEmailForm = document.getElementById('change-email-form');
+    const secNewEmailInput = document.getElementById('sec-new-email');
+    const secEmailPwdInput = document.getElementById('sec-email-current-pwd');
+    const secEmailFeedbackEl = document.getElementById('sec-email-feedback');
+    const btnChangeEmail = document.getElementById('btn-change-email');
+
+    const changePwdForm = document.getElementById('change-password-form');
+    const secPwdCurrentInput = document.getElementById('sec-pwd-current');
+    const secPwdNewInput = document.getElementById('sec-pwd-new');
+    const secPwdConfirmInput = document.getElementById('sec-pwd-confirm');
+    const secPwdFeedbackEl = document.getElementById('sec-pwd-feedback');
+    const btnChangePwd = document.getElementById('btn-change-password');
+    const btnSecSendReset = document.getElementById('btn-sec-send-reset');
+
+    // GDPR modal elements
     const gdprModal = document.getElementById('gdpr-delete-modal');
     const gdprForm = document.getElementById('gdpr-delete-form');
+    const gdprPwdWrap = document.getElementById('gdpr-pwd-field-wrap');
+    const gdprGoogleReauthNote = document.getElementById('gdpr-google-reauth-note');
     const gdprPwdInput = document.getElementById('gdpr-delete-password');
     const gdprConfirmInput = document.getElementById('gdpr-delete-confirm');
     const gdprErrorEl = document.getElementById('gdpr-delete-error');
     const gdprSubmitBtn = document.getElementById('btn-confirm-gdpr-delete');
+
+    function setInlineFeedback(el, message, isError = false) {
+      if (!message) {
+        el.classList.add('hidden');
+        el.textContent = '';
+        return;
+      }
+      el.className = isError
+        ? 'rounded-lg bg-[#EF4444]/10 border border-[#EF4444]/35 px-3.5 py-2.5 font-mono text-xs text-[#FCA5A5] leading-relaxed'
+        : 'rounded-lg bg-[#00FFA3]/10 border border-[#00FFA3]/35 px-3.5 py-2.5 font-mono text-xs text-[#A7F3D0] leading-relaxed';
+      el.textContent = message;
+    }
 
     function showGdprError(msg) {
       if (!msg) {
@@ -331,7 +506,13 @@
       showGdprError('');
       gdprForm.reset();
       gdprModal.classList.remove('hidden');
-      setTimeout(() => gdprPwdInput.focus(), 40);
+      setTimeout(() => {
+        if (userHasPasswordProvider) {
+          gdprPwdInput.focus();
+        } else {
+          gdprConfirmInput.focus();
+        }
+      }, 40);
     }
 
     function closeGdprModal() {
@@ -342,12 +523,30 @@
 
     // Kontrola přihlášení a okamžité stažení dat z Cloudu přes centrální firebase-client.js
     watchAuth((user) => {
+      currentUser = user;
       currentUserUid = user.uid;
-      accUsernameEl.textContent = localStorage.getItem('SYNTH_USERNAME') || 'Uživatel';
+      accUsernameEl.textContent = localStorage.getItem('SYNTH_USERNAME') || user.displayName || 'Uživatel';
       accEmailEl.textContent = user.email || '';
 
       const savedKey = localStorage.getItem('SYNTH_API_KEY');
       if (savedKey) apiKeyInput.value = savedKey;
+
+      // Render Authentication provider state
+      const providerInfo = getUserAuthProviders(user);
+      userHasPasswordProvider = providerInfo.hasPassword;
+
+      authProviderBadgeEl.textContent = providerInfo.label;
+      authProviderBadgeEl.className = providerInfo.hasGoogle && !providerInfo.hasPassword
+        ? 'synth-badge synth-badge--mint'
+        : 'synth-badge synth-badge--cyan';
+
+      authGoogleOnlyCard.classList.toggle('hidden', providerInfo.hasPassword);
+      authPasswordControls.classList.toggle('hidden', !providerInfo.hasPassword);
+
+      // Adapt GDPR modal re-auth UI for Google-only vs password users
+      gdprPwdWrap.classList.toggle('hidden', !providerInfo.hasPassword);
+      gdprPwdInput.required = providerInfo.hasPassword;
+      gdprGoogleReauthNote.classList.toggle('hidden', providerInfo.hasPassword);
     });
 
     // Uložit přezdívku do cloudu
@@ -386,6 +585,122 @@
       }
     });
 
+    // Změna e-mailu přes re-autentizaci + verifyBeforeUpdateEmail
+    changeEmailForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser || !userHasPasswordProvider) return;
+
+      const newEmail = secNewEmailInput.value.trim();
+      const currentPwd = secEmailPwdInput.value;
+      setInlineFeedback(secEmailFeedbackEl, '');
+
+      if (!newEmail) {
+        setInlineFeedback(secEmailFeedbackEl, 'Zadej novou e-mailovou adresu.', true);
+        secNewEmailInput.focus();
+        return;
+      }
+      if (!currentPwd) {
+        setInlineFeedback(secEmailFeedbackEl, 'Zadej aktuální heslo pro ověření identity.', true);
+        secEmailPwdInput.focus();
+        return;
+      }
+
+      const labelSpan = btnChangeEmail.querySelector('span');
+      const origLabel = labelSpan ? labelSpan.textContent : 'Odeslat ověřovací e-mail';
+      btnChangeEmail.disabled = true;
+      if (labelSpan) labelSpan.textContent = 'OVĚŘUJI A ODESÍLÁM...';
+
+      try {
+        await changeUserEmail(currentPwd, newEmail);
+        changeEmailForm.reset();
+        const msg =
+          `Ověřovací odkaz byl odeslán na ${newEmail}. Nový e-mail se aktivuje až po kliknutí na odkaz v doručené zprávě (zkontroluj i Spam).`;
+        setInlineFeedback(secEmailFeedbackEl, msg, false);
+        window.SynthShell?.showToast('Ověřovací e-mail byl odeslán na novou adresu.', 'mint', 5000);
+      } catch (err) {
+        console.error('[SYNTH Auth] Změna e-mailu selhala:', err);
+        const msg = err?.message || 'Změna e-mailu selhala.';
+        setInlineFeedback(secEmailFeedbackEl, msg, true);
+        window.SynthShell?.showToast(msg, 'danger', 4500);
+      } finally {
+        btnChangeEmail.disabled = false;
+        if (labelSpan) labelSpan.textContent = origLabel;
+      }
+    });
+
+    // Změna hesla přes re-autentizaci + updatePassword
+    changePwdForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser || !userHasPasswordProvider) return;
+
+      const currentPwd = secPwdCurrentInput.value;
+      const newPwd = secPwdNewInput.value;
+      const confirmPwd = secPwdConfirmInput.value;
+      setInlineFeedback(secPwdFeedbackEl, '');
+
+      if (!currentPwd) {
+        setInlineFeedback(secPwdFeedbackEl, 'Zadej své aktuální heslo.', true);
+        secPwdCurrentInput.focus();
+        return;
+      }
+      if (newPwd.length < 6) {
+        setInlineFeedback(secPwdFeedbackEl, 'Nové heslo musí mít alespoň 6 znaků.', true);
+        secPwdNewInput.focus();
+        return;
+      }
+      if (newPwd !== confirmPwd) {
+        setInlineFeedback(secPwdFeedbackEl, 'Nové heslo a jeho potvrzení se neshodují.', true);
+        secPwdConfirmInput.focus();
+        return;
+      }
+
+      const labelSpan = btnChangePwd.querySelector('span');
+      const origLabel = labelSpan ? labelSpan.textContent : 'Aktualizovat heslo';
+      btnChangePwd.disabled = true;
+      if (labelSpan) labelSpan.textContent = 'UKLÁDÁM HESLO...';
+
+      try {
+        await changeUserPassword(currentPwd, newPwd);
+        changePwdForm.reset();
+        setInlineFeedback(secPwdFeedbackEl, 'Heslo bylo úspěšně aktualizováno.', false);
+        window.SynthShell?.showToast('Heslo bylo úspěšně změněno.', 'mint', 4000);
+      } catch (err) {
+        console.error('[SYNTH Auth] Změna hesla selhala:', err);
+        const msg = err?.message || 'Změna hesla selhala.';
+        setInlineFeedback(secPwdFeedbackEl, msg, true);
+        window.SynthShell?.showToast(msg, 'danger', 4500);
+      } finally {
+        btnChangePwd.disabled = false;
+        if (labelSpan) labelSpan.textContent = origLabel;
+      }
+    });
+
+    // Odeslat resetovací odkaz hesla na aktuální e-mail účtu
+    btnSecSendReset.addEventListener('click', async () => {
+      if (!currentUser || !currentUser.email || !userHasPasswordProvider) return;
+      setInlineFeedback(secPwdFeedbackEl, '');
+
+      const labelSpan = btnSecSendReset.querySelector('span');
+      const origLabel = labelSpan ? labelSpan.textContent : 'Poslat resetovací odkaz na e-mail';
+      btnSecSendReset.disabled = true;
+      if (labelSpan) labelSpan.textContent = 'ODESÍLÁM ODKAZ...';
+
+      try {
+        await requestPasswordReset(currentUser.email);
+        const msg = `Odkaz pro obnovení hesla byl odeslán na ${currentUser.email}. Zkontroluj i složku Spam.`;
+        setInlineFeedback(secPwdFeedbackEl, msg, false);
+        window.SynthShell?.showToast('Odkaz pro obnovení hesla byl odeslán.', 'mint', 4500);
+      } catch (err) {
+        console.error('[SYNTH Auth] Odeslání resetu hesla z account.html selhalo:', err);
+        const msg = mapAuthError(err);
+        setInlineFeedback(secPwdFeedbackEl, msg, true);
+        window.SynthShell?.showToast(msg, 'danger', 4500);
+      } finally {
+        btnSecSendReset.disabled = false;
+        if (labelSpan) labelSpan.textContent = origLabel;
+      }
+    });
+
     // Odhlášení
     document.getElementById('btn-logout').addEventListener('click', async () => {
       await signOutUser();
@@ -412,7 +727,7 @@
       const pwd = gdprPwdInput.value;
       const confirmWord = gdprConfirmInput.value.trim().toUpperCase();
 
-      if (!pwd) {
+      if (userHasPasswordProvider && !pwd) {
         showGdprError('Zadej své aktuální heslo pro ověření identity.');
         gdprPwdInput.focus();
         return;
